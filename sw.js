@@ -1,4 +1,4 @@
-const CACHE = "little-ear-v8";
+const CACHE = "little-ear-v9";
 const OFFLINE_CACHE = "little-ear-offline";
 const APP_SHELL = ["./", "./index.html", "./style.css", "./main.js", "./manifest.webmanifest", "./resources/curricula/shenzhen-hj-2025-grade-2-semester-1/offline-assets.js"];
 self.addEventListener("install", (event) => event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())));
@@ -8,7 +8,11 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   // Let the browser handle byte-range video streaming; do not fill the
   // textbook offline cache with large video files or partial responses.
-  if (event.request.headers.has("range") || /\/videos\/.*\.(?:mp4|webm|m4v)$/i.test(url.pathname)) return;
+  if (/\/videos\/.*\.(?:mp4|webm|m4v)$/i.test(url.pathname)) return;
+  if (event.request.headers.has("range") && /\.m4a$/i.test(url.pathname)) {
+    event.respondWith(cachedAudioRange(event.request));
+    return;
+  }
   if (event.request.cache === "reload") {
     event.respondWith(fetch(event.request).then((response) => response.ok ? response : caches.match(event.request)).catch(() => caches.match(event.request).then((cached) => cached || Response.error())));
     return;
@@ -32,3 +36,19 @@ self.addEventListener("fetch", (event) => {
     return response;
   })));
 });
+async function cachedAudioRange(request) {
+  const offline=await caches.open(OFFLINE_CACHE);
+  const response=await offline.match(request.url)||await caches.match(request.url);
+  if(!response||response.status!==200)return fetch(request);
+  const bytes=await response.arrayBuffer(), size=bytes.byteLength;
+  const range=/^bytes=(\d*)-(\d*)$/.exec(request.headers.get("range")||"");
+  if(!range||(!range[1]&&!range[2]))return new Response(null,{status:416,headers:{"Content-Range":`bytes */${size}`}});
+  const start=range[1]?Number(range[1]):Math.max(0,size-Number(range[2]));
+  const end=range[1]&&range[2]?Math.min(Number(range[2]),size-1):size-1;
+  if(start>=size||end<start)return new Response(null,{status:416,headers:{"Content-Range":`bytes */${size}`}});
+  const headers=new Headers(response.headers);
+  headers.delete("Content-Encoding");
+  headers.set("Content-Type","audio/mp4"); headers.set("Accept-Ranges","bytes");
+  headers.set("Content-Range",`bytes ${start}-${end}/${size}`); headers.set("Content-Length",String(end-start+1));
+  return new Response(bytes.slice(start,end+1),{status:206,statusText:"Partial Content",headers});
+}

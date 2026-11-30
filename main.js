@@ -32,7 +32,8 @@ function setAudioSpeed(player, rate) {
 function optimizedPageImage(image) { return image.replace(/\.png$/i,".webp"); }
 function resetPlaying() { document.querySelectorAll(".playing").forEach((node) => node.classList.remove("playing")); }
 function clearSpeech({ cancel=true }={}) { state.speechToken += 1; if (state.speechWakeTimer) clearInterval(state.speechWakeTimer); state.speechWakeTimer=null; if (cancel && "speechSynthesis" in window) speechSynthesis.cancel(); }
-function stopAudio({ clearQueue=true }={}) { stopSpelling(); if (state.audio) { state.audio.pause(); state.audio.currentTime = 0; state.audio = null; } clearSpeech(); if (clearQueue) state.queue=[]; resetPlaying(); }
+function releaseAudioUrl(player) { if(player?.offlineBlobUrl) { URL.revokeObjectURL(player.offlineBlobUrl); player.offlineBlobUrl=null; } }
+function stopAudio({ clearQueue=true }={}) { stopSpelling(); if (state.audio) { state.audio.pause(); state.audio.currentTime = 0; releaseAudioUrl(state.audio); state.audio = null; } clearSpeech(); if (clearQueue) state.queue=[]; resetPlaying(); }
 function preferredEnglishVoice() {
   if (!("speechSynthesis" in window)) return null;
   const voices=speechSynthesis.getVoices();
@@ -59,16 +60,49 @@ function speakFallback(text, done) {
   if (wasBusy) setTimeout(start, 80); else start();
 }
 function play(item, node, done) {
+  clearTimeout(state.dictationAutoTimer); state.dictationAutoTimer=null;
   stopSpelling();
   const audioId=item.audioId||item.id;
   if (!window.ENGLISH_AUDIO_INDEX?.has(audioId)) { if (state.audio) { state.audio.pause(); state.audio.currentTime=0; state.audio=null; } resetPlaying(); node?.classList.add("playing"); speakFallback(item.text, () => { node?.classList.remove("playing"); done?.(); }); return; }
   stopAudio({clearQueue:false}); resetPlaying(); node?.classList.add("playing");
   const player = new Audio(audioPath(audioId)); state.audio = player;
   setAudioSpeed(player,state.slow?.5:1);
-  const finish = () => { node?.classList.remove("playing"); if (state.audio === player) state.audio=null; done?.(); };
-  player.addEventListener("ended", finish, { once:true });
-  player.addEventListener("error", () => { node?.classList.remove("playing"); state.audio=null; speakFallback(item.text, done); }, { once:true });
-  player.play().catch(() => { node?.classList.remove("playing"); state.audio=null; speakFallback(item.text, done); });
+  const finish = () => { node?.classList.remove("playing"); releaseAudioUrl(player); if (state.audio === player) state.audio=null; done?.(); };
+  player.addEventListener("ended", ()=>{ if(state.audio===player)finish(); }, { once:true });
+  let recovering=false, retried=false;
+  const report=(message)=>{
+    if(state.audio!==player)return;
+    node?.classList.remove("playing"); player.pause(); releaseAudioUrl(player); state.audio=null; showToast(message);
+  };
+  const failed=async(error)=>{
+    if(state.audio!==player||recovering)return;
+    if(retried) { report(error?.name==="NotAllowedError"?"请再次点击播放，开启读音。":"播放失败，请再次点击重试。"); return; }
+    recovering=true; retried=true; player.pause();
+    try {
+      // Read the complete cached bytes directly: Blob playback avoids the
+      // Android media Range request and works even before SW control is ready.
+      let cached;
+      if("caches" in window) {
+        const cache=await caches.open("little-ear-offline");
+        cached=await cache.match(audioPath(audioId))||await caches.match(audioPath(audioId));
+      }
+      if(state.audio!==player)return;
+      if(!cached||cached.status!==200) {
+        if("caches" in window)window.dispatchEvent(new Event("offline-audio-missing"));
+        report("本地缺少完整读音，请联网后点击离线下载补齐。"); return;
+      }
+      const bytes=await cached.arrayBuffer();
+      if(state.audio!==player)return;
+      player.offlineBlobUrl=URL.createObjectURL(new Blob([bytes],{type:"audio/mp4"}));
+      player.src=player.offlineBlobUrl; player.load(); setAudioSpeed(player,state.slow?.5:1);
+      recovering=false;
+      await player.play();
+    } catch(retryError) {
+      report(retryError?.name==="NotAllowedError"?"请再次点击播放，开启读音。":"播放失败，请再次点击重试。");
+    } finally { recovering=false; }
+  };
+  player.addEventListener("error",failed);
+  player.play().catch(failed);
 }
 function chooseSentence(item, node) { document.querySelectorAll(".line-card").forEach((el) => el.classList.remove("selected")); node.classList.add("selected"); state.selected=item; chosenLine.textContent=`跟读：${item.text}`; $("#record-button").disabled=false; }
 function playNext() { if (state.queueIndex >= state.queue.length) { showToast("这一段听完啦，试试跟读吧！"); return; } const item=state.queue[state.queueIndex++]; const node=document.querySelector(`[data-id="${item.id}"]`); play(item,node,playNext); }
@@ -203,6 +237,7 @@ function roundProgress(round, question) {
   return `错题复习 · 待答对 ${waiting} 题`;
 }
 function recordRoundResult(question, correct) {
+  clearTimeout(state.dictationAutoTimer); state.dictationAutoTimer=null;
   const round=learningState.rounds[question.type];
   question.correct=correct;
   if(correct&&!question.isRetry) round.firstPassCorrect+=1;
@@ -216,6 +251,17 @@ function recordRoundResult(question, correct) {
     const label=vocabPractice.querySelector(".practice-progress");
     if(label) label.textContent=label.textContent.replace(/错题复习 · 待答对 \d+ 题/,roundProgress(round,question));
   }
+  clearTimeout(state.practiceNextTimer);
+  state.practiceNextTimer=setTimeout(()=>{
+    state.practiceNextTimer=null;
+    if(learningState.question!==question||learningState.view!=="vocabulary"||vocabPractice.hidden||document.hidden)return;
+    const next=vocabPractice.querySelector('[data-next], [data-dictation="next"]');
+    if(next&&!next.hidden)next.click();
+  },correct?1000:2000);
+}
+function cancelPracticeTimers() {
+  clearTimeout(state.practiceNextTimer); state.practiceNextTimer=null;
+  clearTimeout(state.dictationAutoTimer); state.dictationAutoTimer=null;
 }
 function renderRoundComplete(type, title, restart) {
   const round=learningState.rounds[type];
@@ -245,7 +291,7 @@ function renderChoicePractice() {
 }
 function newListeningChoiceQuestion() {
   const items=learningState.items.filter((item)=>item.meaning), prompt=nextRoundPrompt("listen-choice",items.map((item)=>({item})));
-  if(!prompt) return null; learningState.question={type:"listen-choice",...prompt,options:shuffle([prompt.item,...shuffle(items.filter((entry)=>entry.id!==prompt.item.id)).slice(0,3)]),answered:false}; return learningState.question;
+  if(!prompt) return null; learningState.question={type:"listen-choice",...prompt,options:shuffle([prompt.item,...shuffle(items.filter((entry)=>entry.id!==prompt.item.id)).slice(0,3)]),answered:false}; queueDictationAutoplay(); return learningState.question;
 }
 function renderListeningChoicePractice() {
   const items=learningState.items.filter((item)=>item.meaning); if(items.length<4) { vocabPractice.innerHTML='<div class="vocab-empty">本单元可用于听音选词义的词汇不足 4 个。</div>'; return; }
@@ -255,11 +301,11 @@ function renderListeningChoicePractice() {
   vocabPractice.querySelectorAll("[data-listen-choice]").forEach((button)=>button.addEventListener("click",()=>{ if(question.answered)return; question.answered=true; const correct=button.dataset.listenChoice===item.id; vocabPractice.querySelectorAll("[data-listen-choice]").forEach((choice)=>{ const option=question.options.find((entry)=>entry.id===choice.dataset.listenChoice); if(option.id===item.id)choice.classList.add("correct"); else if(choice===button)choice.classList.add("wrong"); choice.disabled=true; }); recordRoundResult(question,correct); feedback.textContent=correct?"答对啦！":"正确答案："+item.meaning+"（答对后才会完成）"; feedback.className=`feedback ${correct?"correct":"wrong"}`; next.hidden=false; }));
   next.addEventListener("click",()=>{ learningState.question=null; renderListeningChoicePractice(); });
 }
-function newDictationQuestion() { const items=learningState.items.filter((item)=>/^[a-z]+$/i.test(item.text)), prompt=nextRoundPrompt("dictation",items.map((item)=>({item}))); if(!prompt) return null; learningState.question={type:"dictation",...prompt,checked:false}; learningState.answer=""; return learningState.question; }
+function newDictationQuestion() { const items=learningState.items.filter((item)=>/^[a-z]+$/i.test(item.text)), prompt=nextRoundPrompt("dictation",items.map((item)=>({item}))); if(!prompt) return null; learningState.question={type:"dictation",...prompt,checked:false}; learningState.answer=""; queueDictationAutoplay(); return learningState.question; }
 function queueDictationAutoplay() {
   if (state.dictationAutoTimer) clearTimeout(state.dictationAutoTimer);
   const question=learningState.question;
-  state.dictationAutoTimer=setTimeout(()=>{ state.dictationAutoTimer=null; if (learningState.vocabView!=="dictation" || learningState.question!==question) return; const button=vocabPractice.querySelector('[data-dictation="play"]'); if (button) { recordPracticeAudio(question.item,"dictation"); play(question.item,button); } },500);
+  state.dictationAutoTimer=setTimeout(()=>{ state.dictationAutoTimer=null; if (!question||learningState.view!=="vocabulary"||learningState.vocabView!==question.type||learningState.question!==question||vocabPractice.hidden||document.hidden||question.answered||question.checked) return; const button=vocabPractice.querySelector(question.type==="dictation"?'[data-dictation="play"]':'[data-listen-play]'); if (button) { recordPracticeAudio(question.item,question.type); play(question.item,button); } },200);
 }
 function renderDictationPractice() {
   const items=learningState.items.filter((item)=>/^[a-z]+$/i.test(item.text)); if(!items.length) { vocabPractice.innerHTML='<div class="vocab-empty">本单元词汇以短语为主。请先用“中英互认”练习；26 个字母键盘的听写会在单词单元开启。</div>'; return; }
@@ -271,6 +317,7 @@ function renderDictationPractice() {
   }; draw();
 }
 function renderVocabulary(activeUnit) {
+  cancelPracticeTimers(); stopAudio();
   learningState.items=vocabularyFor(activeUnit); learningState.record=loadLearningRecord(activeUnit.id); learningState.studyIndex=0; learningState.question=null; learningState.answer=""; learningState.rounds={}; $("#word-count").textContent=`${learningState.items.length} 个词汇`;
   const showingRecord=!$("#learning-record").hidden; if(showingRecord)renderLearningRecord();
   const isStudy=learningState.vocabView==="study"; vocabStudy.hidden=showingRecord||!isStudy; vocabPractice.hidden=showingRecord||isStudy; document.querySelectorAll("[data-vocab-view]").forEach((button)=>button.classList.toggle("active",!showingRecord&&button.dataset.vocabView===learningState.vocabView));
@@ -290,6 +337,7 @@ function renderUnitVideo(activeUnit) {
   if(entries.length>1)content.append(tabs); content.append(player,title); select(entries[0],tabs.firstElementChild);
 }
 function showLearningView(view, {scroll=true}={}) {
+  cancelPracticeTimers();
   stopSpelling();
   const entering=view==="vocabulary"&&learningState.view!=="vocabulary", video=$("#video-section"), player=video.querySelector("video");
   if(view!=="video")player?.pause();
@@ -372,8 +420,9 @@ $("#stop-audio").addEventListener("click",stopAudio);
 $("#reader-mode").addEventListener("click",()=>showLearningView("reader"));
 $("#vocabulary-mode").addEventListener("click",()=>showLearningView("vocabulary"));
 $("#video-mode").addEventListener("click",()=>showLearningView("video"));
-document.querySelector('.vocabulary-toolbar').addEventListener('click',()=>stopSpelling());
-document.addEventListener('visibilitychange',()=>{ if(document.hidden)stopSpelling(); });
+vocabPractice.addEventListener('click',(event)=>{ if(event.target.closest('[data-next], [data-dictation="next"]')) { cancelPracticeTimers(); stopAudio(); } },true);
+document.querySelector('.vocabulary-toolbar').addEventListener('click',()=>{ stopAudio(); cancelPracticeTimers(); },true);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) { stopAudio(); cancelPracticeTimers(); } });
 document.querySelectorAll("[data-vocab-view]").forEach((button)=>button.addEventListener("click",()=>{ const recordPanel=$("#learning-record"); recordPanel.hidden=true; $("#learning-record-toggle").setAttribute("aria-expanded","false"); $("#learning-record-toggle").classList.remove("active"); learningState.vocabView=button.dataset.vocabView; try { localStorage.setItem("little-ear:vocabulary-view",learningState.vocabView); } catch (_) {} document.querySelectorAll("[data-vocab-view]").forEach((entry)=>entry.classList.toggle("active",entry===button)); if(learningState.vocabView==="study") { vocabPractice.hidden=true; vocabStudy.hidden=false; renderStudyCard(); } else { vocabStudy.hidden=true; vocabPractice.hidden=false; returnUnansweredQuestion(); learningState.question=null; if(learningState.vocabView==="choice") renderChoicePractice(); else if(learningState.vocabView==="listen-choice") renderListeningChoicePractice(); else renderDictationPractice(); } }));
 $("#learning-record-toggle").addEventListener("click",()=>{ const panel=$("#learning-record"), expanded=panel.hidden; panel.hidden=!expanded; $("#learning-record-toggle").setAttribute("aria-expanded",String(expanded)); $("#learning-record-toggle").classList.toggle("active",expanded); vocabStudy.hidden=expanded||learningState.vocabView!=="study"; vocabPractice.hidden=expanded||learningState.vocabView==="study"; document.querySelectorAll("[data-vocab-view]").forEach((button)=>button.classList.toggle("active",!expanded&&button.dataset.vocabView===learningState.vocabView)); if(expanded) { if(state.dictationAutoTimer)clearTimeout(state.dictationAutoTimer); state.dictationAutoTimer=null; renderLearningRecord(); } });
 const bookModal = $("#book-modal");
@@ -409,6 +458,7 @@ function setupOfflineDownload() {
   const ready=()=>saved(completeKey)===version;
   const resumable=()=>saved(progressKey)===version;
   const label=()=>{ button.textContent=ready()?"✓ 已离线":resumable()?"⇩ 继续离线下载":`⇩ 离线下载 ${formatBytes(window.ENGLISH_OFFLINE_ASSET_BYTES||0)}`; };
+  window.addEventListener("offline-audio-missing",()=>{ remove(completeKey); label(); });
   label();
   button.addEventListener("click",async()=>{
     if(ready()) { showToast("本册资源已可离线使用。"); return; }
