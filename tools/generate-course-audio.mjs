@@ -33,7 +33,7 @@ const requestedIds=args.flatMap((arg,index)=>arg==="--id"?[args[index+1]]:[]).fi
 const normalRate=Number(option("--normal-rate","150"));
 const voice=option("--voice","Eddy (英语（美国）)");
 const force=args.includes("--force"), dryRun=args.includes("--dry-run"), prune=args.includes("--prune"), all=args.includes("--all");
-if (args.includes("--slow-rate")) throw new Error("--slow-rate is retired: generate normal audio only; the player uses 0.75× for slow playback.");
+if (args.includes("--slow-rate")) throw new Error("--slow-rate is retired: generate normal audio only; the player uses 0.5× for slow playback.");
 if ((!all&&!requestedUnit)||(!Number.isFinite(normalRate))||normalRate<=0) {
   console.error("Usage: node tools/generate-course-audio.mjs --unit unit-1|--all [--course <course-id>] [--units-root <path>] [--normal-rate 150] [--force] [--prune] [--dry-run]");
   process.exit(1);

@@ -64,7 +64,7 @@ function play(item, node, done) {
   if (!window.ENGLISH_AUDIO_INDEX?.has(audioId)) { if (state.audio) { state.audio.pause(); state.audio.currentTime=0; state.audio=null; } resetPlaying(); node?.classList.add("playing"); speakFallback(item.text, () => { node?.classList.remove("playing"); done?.(); }); return; }
   stopAudio({clearQueue:false}); resetPlaying(); node?.classList.add("playing");
   const player = new Audio(audioPath(audioId)); state.audio = player;
-  setAudioSpeed(player,state.slow?.75:1);
+  setAudioSpeed(player,state.slow?.5:1);
   const finish = () => { node?.classList.remove("playing"); if (state.audio === player) state.audio=null; done?.(); };
   player.addEventListener("ended", finish, { once:true });
   player.addEventListener("error", () => { node?.classList.remove("playing"); state.audio=null; speakFallback(item.text, done); }, { once:true });
@@ -367,7 +367,7 @@ function setupRecording() {
   });
   $("#delete-recording").addEventListener("click",()=>{ if(state.recordUrl)URL.revokeObjectURL(state.recordUrl); state.recordUrl=null; playback.removeAttribute("src"); playback.load(); tools.hidden=true; status.textContent="这次录音已删除。"; });
 }
-document.querySelectorAll("#toggle-slow,#toggle-slow-vocabulary").forEach((button)=>button.addEventListener("click",()=>{ state.slow=!state.slow; if(state.audio)setAudioSpeed(state.audio,state.slow?.75:1); if(state.spellingAudio)setAudioSpeed(state.spellingAudio,state.slow?.6:.8); document.querySelectorAll("#toggle-slow,#toggle-slow-vocabulary").forEach((entry)=>entry.textContent=`🐢 慢速：${state.slow?"开":"关"}`); showToast(state.slow?"已切换到慢速朗读":"已切换到正常语速"); }));
+document.querySelectorAll("#toggle-slow,#toggle-slow-vocabulary").forEach((button)=>button.addEventListener("click",()=>{ state.slow=!state.slow; if(state.audio)setAudioSpeed(state.audio,state.slow?.5:1); if(state.spellingAudio)setAudioSpeed(state.spellingAudio,state.slow?.6:.8); document.querySelectorAll("#toggle-slow,#toggle-slow-vocabulary").forEach((entry)=>entry.textContent=`🐢 慢速：${state.slow?"开":"关"}`); showToast(state.slow?"已切换到慢速朗读":"已切换到正常语速"); }));
 $("#stop-audio").addEventListener("click",stopAudio);
 $("#reader-mode").addEventListener("click",()=>showLearningView("reader"));
 $("#vocabulary-mode").addEventListener("click",()=>showLearningView("vocabulary"));

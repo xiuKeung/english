@@ -9,7 +9,7 @@
 - `resources/curricula/<课程ID>/source/textbook.pdf`：原始教材 PDF，随课程源资料保存在 Git。
 - `resources/curricula/<课程ID>/pages/*.png`：原始页图，用于 OCR、热区校正和再次压缩；网页不直接引用。
 - `resources/curricula/<课程ID>/pages/*.webp`：网页实际显示的教材页图。
-- `resources/curricula/<课程ID>/audio/<单元>/normal/*.m4a`：课本点读与单词学习复用的唯一音频；慢速由播放器以 0.75 倍保持音调播放。
+- `resources/curricula/<课程ID>/audio/<单元>/normal/*.m4a`：课本点读与单词学习复用的唯一音频；慢速由播放器以 0.5 倍保持音调播放。
 - `resources/curricula/<课程ID>/videos/manifest.js`：单元 ID 到视频发布版的映射；`videos/*-web.mp4` 是按需播放的网页文件，原视频另存项目外。
 - `resources/curricula/<课程ID>/offline-assets.js`：该课程自动生成的离线资源清单、字节数和版本号，不手改。
 
