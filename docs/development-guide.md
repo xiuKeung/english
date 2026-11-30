@@ -202,6 +202,7 @@ node tools/build-web-assets.mjs --quality 82 --force
 2. 页面加载后，`setupOfflineDownload()` 显示“离线下载 <大小>”。用户点击后以四个并发请求下载并写入 Cache Storage 的 `little-ear-offline`。下载开始即记录该资源版本；若中途刷新或关闭页面，下次打开会显示“继续离线下载”，扫描该缓存并只补下载缺失文件。
 3. `sw.js` 保留该离线缓存，并在离线时从缓存响应；应用 HTML/CSS/JS 则优先联网获取，以便修复能及时到达。
 4. 每次正常联网打开时，课程数据和离线清单网络优先；资源大小或清单变化会改变版本 hash，因此按钮重新出现，用户可下载新版本覆盖缓存。图片和音频在此之前继续使用已有缓存，避免静默整册重下。
+5. 构建脚本输出 `ENGLISH_OFFLINE_ASSET_HASHES`（每个文件的 SHA-256）。点击更新后扫描并核对离线缓存，仅下载新增、内容变化或缺失的文件；下载结果也校验指纹，避免旧缓存或部署中途版本不一致被标为完成。清单自身不参与自身哈希，每次更新都刷新。Service Worker 的图片/音频优先读取专用离线缓存，避免运行时旧缓存盖住刚更新的文件。
 
 离线功能依赖 Service Worker/Cache Storage，必须用 `https://` 的 GitHub Pages 或 localhost 验证；`file://` 仅用于检查页面基本渲染，不能作为离线 PWA 验收环境。
 

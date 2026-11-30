@@ -414,15 +414,29 @@ function setupOfflineDownload() {
     if(ready()) { showToast("本册资源已可离线使用。"); return; }
     button.disabled=true;
     try {
-      const cache=await caches.open("little-ear-offline"), shouldResume=resumable();
-      // An interrupted download of this exact manifest can safely reuse only its
-      // dedicated offline-cache entries. A new manifest deliberately refreshes
-      // every listed URL, including a same-path resource whose bytes changed.
-      const cached=shouldResume?new Set((await Promise.all(assets.map(async(asset)=>(await cache.match(asset))?asset:null))).filter(Boolean)):new Set();
-      const pending=shouldResume?assets.filter((asset)=>!cached.has(asset)):assets.slice(); let finished=assets.length-pending.length, cursor=0;
-      const update=()=>{ button.textContent=`下载中 ${Math.round(finished/assets.length*100)}%`; };
-      const worker=async()=>{ while(cursor<pending.length) { const asset=pending[cursor++]; const response=await fetch(asset,{cache:"reload"}); if(!response.ok) throw new Error(asset); await cache.put(asset,response); finished+=1; if(finished%8===0||finished===assets.length) update(); } };
-      save(progressKey,version); update(); await Promise.all(Array.from({length:4},worker)); save(completeKey,version); remove(progressKey); button.disabled=false; label(); showToast("离线资源下载完成！");
+      const cache=await caches.open("little-ear-offline"), hashes=window.ENGLISH_OFFLINE_ASSET_HASHES||{};
+      let finished=0, cursor=0, downloaded=0, failed=false;
+      const matches=async(response,expected)=>{
+        if(!response?.ok||!expected||!window.crypto?.subtle)return false;
+        const digest=await crypto.subtle.digest("SHA-256",await response.clone().arrayBuffer());
+        return Array.from(new Uint8Array(digest),(byte)=>byte.toString(16).padStart(2,"0")).join("")===expected;
+      };
+      const update=()=>{ button.textContent=`检查更新 ${Math.round(finished/assets.length*100)}% · 下载 ${downloaded} 项`; };
+      const worker=async()=>{ try { while(!failed&&cursor<assets.length) {
+        const asset=assets[cursor++], expected=hashes[asset];
+        // Hash cached bytes, so older installations without per-file metadata
+        // can also reuse unchanged downloads. Missing/evicted files are repaired.
+        if(!await matches(await cache.match(asset),expected)) {
+          const response=await fetch(asset,{cache:"reload"});
+          if(!response.ok||(expected&&window.crypto?.subtle&&!await matches(response,expected)))throw new Error(asset);
+          await cache.put(asset,response); downloaded++;
+        }
+        finished++; if(finished%8===0||finished===assets.length)update();
+      } } catch(error) { failed=true; throw error; } };
+      save(progressKey,version); update();
+      const results=await Promise.allSettled(Array.from({length:4},worker));
+      if(results.some((result)=>result.status==="rejected"))throw new Error("Offline update interrupted");
+      save(completeKey,version); remove(progressKey); button.disabled=false; label(); showToast(`离线资源已就绪，更新 ${downloaded} 项。`);
     }
     catch(error) { button.disabled=false; label(); showToast("下载中断，请检查网络后重试。"); }
   });

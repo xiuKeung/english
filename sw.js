@@ -1,4 +1,4 @@
-const CACHE = "little-ear-v7";
+const CACHE = "little-ear-v8";
 const OFFLINE_CACHE = "little-ear-offline";
 const APP_SHELL = ["./", "./index.html", "./style.css", "./main.js", "./manifest.webmanifest", "./resources/curricula/shenzhen-hj-2025-grade-2-semester-1/offline-assets.js"];
 self.addEventListener("install", (event) => event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())));
@@ -25,7 +25,7 @@ self.addEventListener("fetch", (event) => {
     }).catch(() => caches.match(event.request).then((cached) => cached || Response.error())));
     return;
   }
-  event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request).then((response) => {
+  event.respondWith(caches.open(OFFLINE_CACHE).then((cache)=>cache.match(event.request)).then((offline)=>offline||caches.match(event.request)).then((cached) => cached || fetch(event.request).then((response) => {
     if (response.ok && new URL(event.request.url).origin === self.location.origin) {
       const copy = response.clone(); caches.open(CACHE).then((cache) => cache.put(event.request, copy));
     }
