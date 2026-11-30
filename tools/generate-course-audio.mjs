@@ -6,7 +6,7 @@
  *   node tools/generate-course-audio.mjs --unit unit-1 --force
  *   node tools/generate-course-audio.mjs --unit unit-2 --id u02-line-30 --id u02-line-31 --force
  *   node tools/generate-course-audio.mjs --all
- *   node tools/generate-course-audio.mjs --all --normal-rate 150 --slow-rate 108 --prune
+ *   node tools/generate-course-audio.mjs --all --normal-rate 150 --prune
  *
  * Requires macOS `say` (the installed Eddy US-English voice) and ffmpeg.
  * It also rewrites resources/curricula/<course>/audio/manifest.js, which lets the web app
@@ -31,11 +31,11 @@ const audioRoot=join(projectRoot,"resources","curricula",curriculum,"audio");
 const requestedUnit=option("--unit",null);
 const requestedIds=args.flatMap((arg,index)=>arg==="--id"?[args[index+1]]:[]).filter(Boolean);
 const normalRate=Number(option("--normal-rate","150"));
-const slowRate=Number(option("--slow-rate","108"));
 const voice=option("--voice","Eddy (英语（美国）)");
 const force=args.includes("--force"), dryRun=args.includes("--dry-run"), prune=args.includes("--prune"), all=args.includes("--all");
-if ((!all&&!requestedUnit)||(!Number.isFinite(normalRate))||(!Number.isFinite(slowRate))) {
-  console.error("Usage: node tools/generate-course-audio.mjs --unit unit-1|--all [--course <course-id>] [--units-root <path>] [--normal-rate 150] [--slow-rate 108] [--force] [--prune] [--dry-run]");
+if (args.includes("--slow-rate")) throw new Error("--slow-rate is retired: generate normal audio only; the player uses 0.75× for slow playback.");
+if ((!all&&!requestedUnit)||(!Number.isFinite(normalRate))||normalRate<=0) {
+  console.error("Usage: node tools/generate-course-audio.mjs --unit unit-1|--all [--course <course-id>] [--units-root <path>] [--normal-rate 150] [--force] [--prune] [--dry-run]");
   process.exit(1);
 }
 const selected=all?["unit-1","unit-2","unit-3","unit-4","unit-5","unit-6","other"]:[requestedUnit];
@@ -67,7 +67,7 @@ try {
       if (!entry?.id||seen.has(entry.id)||(requestedIds.length&&!requestedIds.includes(entry.id))) continue;
       seen.add(entry.id); const text=safeText(entry.text);
       if (!text) { rejected+=1; continue; }
-      for (const [speed,rate] of [["normal",normalRate],["slow",slowRate]]) {
+      for (const [speed,rate] of [["normal",normalRate]]) {
         const output=join(audioRoot,unitFolder,speed,`${entry.id}.m4a`);
         if (existsSync(output)&&!force) { skipped+=1; continue; }
         if (dryRun) { console.log(`Would create ${output}`); created+=1; continue; }

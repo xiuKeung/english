@@ -43,6 +43,7 @@ for(const course of selected) {
   const resourceRoot=join(courseRoot,course.id), pages=join(resourceRoot,"pages"), audio=join(resourceRoot,"audio"), videos=join(resourceRoot,"videos"), offline=join(resourceRoot,"offline-assets.js");
   const assets=[...commonAssets,include(offline),include(join(videos,"manifest.js"))];
   for(const directory of [course.contentRoot,audio,pages,brandRoot,join(root,"resources","shared","audio")]) for(const file of walk(directory)) {
+    if(file.startsWith(audio+"/")&&file.includes("/slow/")) continue;
     if(file.endsWith(".png")&&file.startsWith(pages)) continue;
     if(/\.(?:js|webp|m4a|png|svg)$/i.test(file)) assets.push(include(file));
   }
