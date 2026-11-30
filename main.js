@@ -9,7 +9,7 @@ const vocabStudy = $("#vocab-study"), vocabPractice = $("#vocab-practice"), voca
 const learningState = { view:"reader", vocabView:"study", items:[], studyIndex:0, question:null, answer:"", rounds:{}, record:null };
 try {
   const savedView=localStorage.getItem("little-ear:learning-view"), savedVocabView=localStorage.getItem("little-ear:vocabulary-view");
-  if (["reader","vocabulary"].includes(savedView)) learningState.view=savedView;
+  if (["reader","vocabulary","video"].includes(savedView)) learningState.view=savedView;
   if (["study","choice","listen-choice","dictation"].includes(savedVocabView)) learningState.vocabView=savedVocabView;
 } catch (_) {}
 
@@ -27,7 +27,7 @@ function audioPath(id) { const unitId=id.match(/^u(\d{2})-/)?.[1]; return `${aud
 function optimizedPageImage(image) { return image.replace(/\.png$/i,".webp"); }
 function resetPlaying() { document.querySelectorAll(".playing").forEach((node) => node.classList.remove("playing")); }
 function clearSpeech({ cancel=true }={}) { state.speechToken += 1; if (state.speechWakeTimer) clearInterval(state.speechWakeTimer); state.speechWakeTimer=null; if (cancel && "speechSynthesis" in window) speechSynthesis.cancel(); }
-function stopAudio({ clearQueue=true }={}) { if (state.audio) { state.audio.pause(); state.audio.currentTime = 0; state.audio = null; } clearSpeech(); if (clearQueue) state.queue=[]; resetPlaying(); }
+function stopAudio({ clearQueue=true }={}) { stopSpelling(); if (state.audio) { state.audio.pause(); state.audio.currentTime = 0; state.audio = null; } clearSpeech(); if (clearQueue) state.queue=[]; resetPlaying(); }
 function preferredEnglishVoice() {
   if (!("speechSynthesis" in window)) return null;
   const voices=speechSynthesis.getVoices();
@@ -54,6 +54,7 @@ function speakFallback(text, done) {
   if (wasBusy) setTimeout(start, 80); else start();
 }
 function play(item, node, done) {
+  stopSpelling();
   const audioId=item.audioId||item.id;
   if (!window.ENGLISH_AUDIO_INDEX?.has(audioId)) { if (state.audio) { state.audio.pause(); state.audio.currentTime=0; state.audio=null; } resetPlaying(); node?.classList.add("playing"); speakFallback(item.text, () => { node?.classList.remove("playing"); done?.(); }); return; }
   stopAudio({clearQueue:false}); resetPlaying(); node?.classList.add("playing");
@@ -152,10 +153,36 @@ function renderLearningRecord() {
   target.innerHTML=`<p>已学习 ${seen} / ${learningState.items.length} 词 · 最近学习 ${record.updatedAt?new Date(record.updatedAt).toLocaleString("zh-CN"):"暂无"}</p><div class="record-modes">${summaries}</div><p>需要复习：${needsReview.length?escapeHtml(needsReview.join("、")):"暂无"}</p><button type="button" data-clear-record>清空本单元记录</button>`;
   target.querySelector("[data-clear-record]").addEventListener("click",()=>{ if(!window.confirm("清空本单元全部学习记录？此操作无法恢复。"))return; learningState.record={schema:1,words:{},modes:{},updatedAt:null}; try { localStorage.removeItem(recordKey(unit.id)); } catch (_) {} renderLearningRecord(); });
 }
+let spellingToken=0;
+function stopSpelling() {
+  spellingToken++;
+  if(state.spellingAudio) { state.spellingAudio.pause(); state.spellingAudio=null; }
+  document.querySelectorAll('.spelling-letter.active').forEach((node)=>node.classList.remove('active'));
+  const button=vocabStudy.querySelector('[data-study="spell"]'); if(button)button.setAttribute('aria-pressed','false');
+}
+function playSpelling(item,button) {
+  stopAudio(); const token=spellingToken, letters=[...vocabStudy.querySelectorAll('.spelling-letter')]; let index=0;
+  button.setAttribute('aria-pressed','true');
+  const next=()=>{
+    if(token!==spellingToken)return;
+    letters.forEach((node)=>node.classList.remove('active'));
+    while(index<letters.length&&!/^[a-z]$/i.test(letters[index].textContent))index++;
+    if(index>=letters.length) { stopSpelling(); return; }
+    const node=letters[index++], audio=new Audio(`./resources/shared/audio/alphabet/${node.textContent.toLowerCase()}-v2.m4a`); state.spellingAudio=audio;
+    audio.playbackRate=state.slow?.6:.8;
+    audio.addEventListener('playing',()=>{ if(token===spellingToken)node.classList.add('active'); });
+    audio.addEventListener('ended',next,{once:true});
+    const failed=()=>{ if(token!==spellingToken)return; stopSpelling(); showToast('字母读音暂时无法播放，请重试。'); };
+    audio.addEventListener('error',failed,{once:true}); audio.play().catch(failed);
+  };
+  next();
+}
 function renderStudyCard() {
+  stopSpelling();
   const items = learningState.items; if (!items.length) return;
   const index = Math.max(0, Math.min(learningState.studyIndex, items.length - 1)); learningState.studyIndex=index; const item=items[index];
-  vocabStudy.innerHTML=`<p class="study-progress">${index+1} / ${items.length}</p><div class="study-card"><p class="study-word">${escapeHtml(item.text)}</p><p class="study-meaning">${escapeHtml(item.meaning || "点击朗读，先听一听")}</p></div><div class="study-actions"><button type="button" data-study="previous">上一个</button><button class="primary-action" type="button" data-study="play">🔊 听读音</button><button type="button" data-study="next">下一个</button></div>`;
+  vocabStudy.innerHTML=`<p class="study-progress">${index+1} / ${items.length}</p><div class="study-card"><p class="study-word" aria-label="${escapeHtml(item.text)}">${[...item.text].map((letter)=>`<span class="spelling-letter" aria-hidden="true">${escapeHtml(letter)}</span>`).join('')}</p><p class="study-meaning">${escapeHtml(item.meaning || "点击朗读，先听一听")}</p></div><div class="study-actions"><button type="button" data-study="previous">上一个</button><button class="primary-action" type="button" data-study="play">听读音</button><button class="spell-action" type="button" data-study="spell" aria-pressed="false">听拼写</button><button type="button" data-study="next">下一个</button></div>`;
+  vocabStudy.querySelector('[data-study="spell"]').addEventListener('click',(event)=>playSpelling(item,event.currentTarget));
   if(learningState.view==="vocabulary"&&learningState.vocabView==="study") recordStudy(item);
   vocabStudy.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => { const action=button.dataset.study; if(action === "play") { recordStudy(item,true); play(item,button); } if(action === "previous") { learningState.studyIndex=(index-1+items.length)%items.length; renderStudyCard(); } if(action === "next") { learningState.studyIndex=(index+1)%items.length; renderStudyCard(); } }));
 }
@@ -244,7 +271,29 @@ function renderVocabulary(activeUnit) {
   if(!learningState.items.length) { vocabStudy.hidden=showingRecord; vocabPractice.hidden=true; vocabStudy.innerHTML='<div class="vocab-empty">这个部分暂时没有可练习词汇。</div>'; vocabPractice.innerHTML=""; return; }
   renderStudyCard(); if(learningState.vocabView==="choice") renderChoicePractice(); if(learningState.vocabView==="listen-choice") renderListeningChoicePractice(); if(learningState.vocabView==="dictation") renderDictationPractice();
 }
-function showLearningView(view, {scroll=true}={}) { const entering=view==="vocabulary"&&learningState.view!=="vocabulary"; learningState.view=view; try { localStorage.setItem("little-ear:learning-view",view); } catch (_) {} const vocabulary=view==="vocabulary"; readerContent.hidden=vocabulary; vocabularySection.hidden=!vocabulary; $("#reader-mode").classList.toggle("active",!vocabulary); $("#reader-mode").setAttribute("aria-selected",String(!vocabulary)); $("#vocabulary-mode").classList.toggle("active",vocabulary); $("#vocabulary-mode").setAttribute("aria-selected",String(vocabulary)); if(entering&&learningState.vocabView==="study"&&learningState.items.length)recordStudy(learningState.items[learningState.studyIndex]); if(vocabulary&&scroll) vocabularySection.scrollIntoView({behavior:"smooth",block:"start"}); }
+function renderUnitVideo(activeUnit) {
+  const entries=window.ENGLISH_UNIT_VIDEOS?.[activeUnit.id]||[], content=$("#video-content");
+  content.querySelector("video")?.pause();
+  content.replaceChildren();
+  if(!entries.length) { content.innerHTML='<div class="video-empty">本单元视频尚未添加。</div>'; return; }
+  const tabs=document.createElement("div"); tabs.className="video-tabs";
+  const player=document.createElement("video"); player.controls=true; player.preload="none"; player.playsInline=true; player.className="unit-video";
+  const title=document.createElement("p"); title.className="video-caption";
+  const select=(entry,button)=>{ player.pause(); player.src=entry.src; player.poster=entry.poster||""; player.load(); title.textContent=entry.title; tabs.querySelectorAll("button").forEach((tab)=>tab.classList.toggle("active",tab===button)); };
+  entries.forEach((entry,index)=>{ const button=document.createElement("button"); button.type="button"; button.textContent=entry.title||`视频 ${index+1}`; button.addEventListener("click",()=>select(entry,button)); tabs.append(button); });
+  if(entries.length>1)content.append(tabs); content.append(player,title); select(entries[0],tabs.firstElementChild);
+}
+function showLearningView(view, {scroll=true}={}) {
+  stopSpelling();
+  const entering=view==="vocabulary"&&learningState.view!=="vocabulary", video=$("#video-section"), player=video.querySelector("video");
+  if(view!=="video")player?.pause();
+  learningState.view=view; try { localStorage.setItem("little-ear:learning-view",view); } catch (_) {}
+  readerContent.hidden=view!=="reader"; vocabularySection.hidden=view!=="vocabulary"; video.hidden=view!=="video";
+  for(const [name,id] of [["reader","reader-mode"],["vocabulary","vocabulary-mode"],["video","video-mode"]]) { const button=$("#"+id), active=view===name; button.classList.toggle("active",active); button.setAttribute("aria-selected",String(active)); }
+  if(entering&&learningState.vocabView==="study"&&learningState.items.length)recordStudy(learningState.items[learningState.studyIndex]);
+  if(scroll&&view==="vocabulary")vocabularySection.scrollIntoView({behavior:"smooth",block:"start"});
+  if(scroll&&view==="video")video.scrollIntoView({behavior:"smooth",block:"start"});
+}
 function renderTextbookReader(unit) {
   const allItems = [...unit.words, ...unit.sentences]; const tabs = $("#page-tabs"), stage = $("#reader-stage");
   const tabLabel = (label) => label.match(/第\s*\d+\s*页/)?.[0] || label;
@@ -299,6 +348,7 @@ function render(unit) {
   $("#play-all").onclick=()=>beginQueue(unit.sentences);
   renderTextbookReader(unit);
   renderVocabulary(unit);
+  renderUnitVideo(unit);
   renderUnitDock();
   showLearningView(learningState.view,{scroll:false});
 }
@@ -315,6 +365,9 @@ document.querySelectorAll("#toggle-slow,#toggle-slow-vocabulary").forEach((butto
 $("#stop-audio").addEventListener("click",stopAudio);
 $("#reader-mode").addEventListener("click",()=>showLearningView("reader"));
 $("#vocabulary-mode").addEventListener("click",()=>showLearningView("vocabulary"));
+$("#video-mode").addEventListener("click",()=>showLearningView("video"));
+document.querySelector('.vocabulary-toolbar').addEventListener('click',()=>stopSpelling());
+document.addEventListener('visibilitychange',()=>{ if(document.hidden)stopSpelling(); });
 document.querySelectorAll("[data-vocab-view]").forEach((button)=>button.addEventListener("click",()=>{ const recordPanel=$("#learning-record"); recordPanel.hidden=true; $("#learning-record-toggle").setAttribute("aria-expanded","false"); $("#learning-record-toggle").classList.remove("active"); learningState.vocabView=button.dataset.vocabView; try { localStorage.setItem("little-ear:vocabulary-view",learningState.vocabView); } catch (_) {} document.querySelectorAll("[data-vocab-view]").forEach((entry)=>entry.classList.toggle("active",entry===button)); if(learningState.vocabView==="study") { vocabPractice.hidden=true; vocabStudy.hidden=false; renderStudyCard(); } else { vocabStudy.hidden=true; vocabPractice.hidden=false; returnUnansweredQuestion(); learningState.question=null; if(learningState.vocabView==="choice") renderChoicePractice(); else if(learningState.vocabView==="listen-choice") renderListeningChoicePractice(); else renderDictationPractice(); } }));
 $("#learning-record-toggle").addEventListener("click",()=>{ const panel=$("#learning-record"), expanded=panel.hidden; panel.hidden=!expanded; $("#learning-record-toggle").setAttribute("aria-expanded",String(expanded)); $("#learning-record-toggle").classList.toggle("active",expanded); vocabStudy.hidden=expanded||learningState.vocabView!=="study"; vocabPractice.hidden=expanded||learningState.vocabView==="study"; document.querySelectorAll("[data-vocab-view]").forEach((button)=>button.classList.toggle("active",!expanded&&button.dataset.vocabView===learningState.vocabView)); if(expanded) { if(state.dictationAutoTimer)clearTimeout(state.dictationAutoTimer); state.dictationAutoTimer=null; renderLearningRecord(); } });
 const bookModal = $("#book-modal");

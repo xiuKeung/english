@@ -37,6 +37,7 @@ resources/curricula/<课程ID>/pages/*.webp             发布页图；网页实
 resources/curricula/<课程ID>/audio/<单元>/normal|slow/*.m4a
                                     点读、单词学习、听力复用的音频
 resources/curricula/<课程ID>/audio/manifest.js 自动生成的“内容 ID → 有效音频”索引
+resources/curricula/<课程ID>/videos/manifest.js 各单元视频清单；同目录只放适合网页播放的 MP4
 resources/curricula/<课程ID>/offline-assets.js        自动生成的离线资源、总字节数与版本号
 resources/brand/listen-speak-read-512.png             全站“听、说、读”主题图（Banner）
 resources/brand/listen-speak-read-180|192|512.png     浏览器 Tab、iOS 及 Android PWA 主屏幕图标
@@ -55,18 +56,20 @@ docs/                              本指南及专题规范
 
 - `docs/point-reading-standard.md`：改热区、生成点读音频、调整页签时必读。
 - `docs/asset-and-offline-workflow.md`：新增/替换页图、音频或离线内容时必读。
+- `resources/curricula/<课程ID>/videos/README.md`：接入单元视频时参考；视频按需播放，不计入教材离线包。
 - `docs/architecture.md`：需要扩展录音、发音识别、数据模型时参考。
 - `docs/archive/NEXT_AI_CMD.md`：历史快照，内容停留在早期 Unit 1 阶段，不能据此改当前项目。
 - `content/.../practice/README.md`：新增词表、听写或拼写素材时参考。
 
 ## 4. 关键实现规则（不可破坏）
 
-1. **课程数据必须作为经典脚本预加载。** `index.html` 通过 `<script defer>` 依次加载各 `unit-N.js`、`other.js`、词表 JS、音频 `manifest.js`，再加载 `main.js`。不要将首屏必需数据改成 `fetch()`，否则直接以 `file://` 打开时会失败。
+1. **课程数据必须作为经典脚本预加载。** `index.html` 通过 `<script defer>` 依次加载各 `unit-N.js`、`other.js`、词表 JS、音频和视频 `manifest.js`，再加载 `main.js`。不要将首屏必需数据改成 `fetch()`，否则直接以 `file://` 打开时会失败。
 2. **源数据路径仍写 PNG，渲染时统一转 WebP。** `main.js` 的 `optimizedPageImage()` 负责转换。这样热区数据与 OCR 源图同名，网页却不下载大 PNG。
 3. **每一个可播放英语片段有稳定唯一 ID。** 例如 `u03-p17-03`。热点、音频、词汇练习和听力队列只通过 ID 关联，不能靠显示文本或文件名猜测。
 4. **热区存原始紧贴文字的 OCR 百分比框。** 留白只由 `expandedHotspot()` 统一处理：左右各扩原框宽度 10%，上下各扩高度 5%，并裁在页面内。热区按钮保持空白，以 `aria-label` 提供文本。
 5. **正常路径必须播放预生成 `.m4a`。** 只有音频清单不存在或实际音频失败时，才使用浏览器语音作为兜底；不要主动改回 TTS。
 6. **词汇模块复用课本音频。** 通过 `ENGLISH_AUDIO_ITEMS` 按英文文本及所属单元匹配，不为同一单词生成第二份音频。
+   “学习”中的“听拼写”使用 `resources/shared/audio/alphabet/a-v2.m4a` 至 `z-v2.m4a` 共 26 个字母名称读音（不是自然拼读音素）。用 `node tools/generate-alphabet-audio.mjs` 生成，已有资源会跳过，`--force` 可重建。脚本传入明确的字母名称发音文本（如 F 用 eff），不能直接传大写字母，否则语音可能多读 capital。修订音频采用新文件名，避免已安装设备沿用旧缓存。全站及新年级共用此目录，构建时纳入每册离线包。播放时保留完整词形，按音频播放事件高亮对应位置，重复字母也逐个播放；切词、切模式或页面进入后台时停止。
 7. **不要首屏预下载整册。** 当前页优先，前后页空闲时预热；完整课程由家长主动点击“离线下载”。
 8. **记住学习位置。** 单元、课本页、点读/单词视图和练习类型均使用 `localStorage` 恢复；改动渲染逻辑时不得清除这些键。
 
@@ -143,6 +146,27 @@ docs/                              本指南及专题规范
 
 > `generate-course-audio.mjs` 已支持 `--course` 和 `--units-root`，新增课程必须传入这两个参数，避免写入错误课程目录。当前 `main.js` 的课程加载清单仍以二年级上册为主；新增课程时需把它改为由课程选择器驱动。
 
+### D2. 接入单元视频（有视频时）
+
+1. 在 `resources/curricula/<课程ID>/videos/` 建立 `manifest.js`。没有视频的单元不需要条目；没有任何视频时仍建立空清单 `window.ENGLISH_UNIT_VIDEOS = {};`，供页面和离线构建加载。单元键使用 `unit-1` 至 `unit-6`，另有需要时用 `other`。
+2. 原始视频先备份到项目外的教材资料目录。检查编码：`ffprobe -v error -show_entries stream=codec_name,codec_type -of compact=p=0:nk=1 <原视频>`。网页资源推荐 MP4 + H.264 视频 + AAC 音频。HEVC 源视频先用 `ffmpeg` 转码；H.264/AAC 原视频可直接复制并命名为 `unitN-web.mp4`。项目 `videos/` 仅保留发布版，不放原始大文件。
+3. 转码示例（视源视频尺寸和清晰度调整 `scale` 与 `crf`，完成后检查画面文字是否清晰）：
+
+   ```bash
+   ffmpeg -i input.mp4 -vf scale=720:-2 -c:v libx264 -preset veryfast -crf 25 -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart unitN-web.mp4
+   ```
+
+4. 在视频清单中按单元登记网页文件路径；路径相对 `index.html`，必须指向实际存在的文件：
+
+   ```js
+   window.ENGLISH_UNIT_VIDEOS = {
+     "unit-1": [{ title: "第一单元视频", src: "./resources/curricula/<课程ID>/videos/unit1-web.mp4" }]
+   };
+   ```
+
+   同一单元可有多条视频，也可给条目增加 `poster` 封面路径。网页的“视频”模式随底部单元切换而更新，使用浏览器原生播放控件；倍速选项以设备浏览器的菜单为准。切换单元或离开视频模式时应暂停旧视频。
+5. `index.html` 必须在 `main.js` 之前加载当前课程的 `videos/manifest.js`；新增课程时需连同单元和音频数据一起切换视频清单。`build-web-assets.mjs` 把该清单纳入离线资源版本，但**不把 MP4 加入教材离线包**。`sw.js` 放行视频及 Range 请求以支持按需播放。发布后逐个单元检查视频可播放、没有 404，手机端检查画面和原生倍速菜单。
+
 ### E. 生成发布图和离线资源
 
 在所有页图、课程 JS 与音频最终确定后执行：
@@ -165,11 +189,11 @@ node tools/build-web-assets.mjs --quality 82 --force
 
 ### F. 接入前端并发布
 
-1. 在 `index.html` 中按依赖顺序加入新课程的单元 JS、词表 JS；必须在 `main.js` 之前。
-2. 将课程加入顶部年级/学期选择器，并使 `main.js` 按选择课程初始化：课程对象、`audioRoot`、词表、单元标签均不可继续硬编码为二年级上册。
+1. 在 `index.html` 中按依赖顺序加入新课程的单元 JS、词表 JS、音频清单和视频清单；必须在 `main.js` 之前。
+2. 将课程加入顶部年级/学期选择器，并使 `main.js` 按选择课程初始化：课程对象、`audioRoot`、词表、视频清单、单元标签均不可继续硬编码为二年级上册。
 3. 确保底部显示 Unit 1–6 与“其他”；“其他”总在 Unit 6 右侧。选中单元或页签时，当前项及相邻项应完整滚入横向可视区。
 4. 更新 Service Worker 缓存版本（当应用壳策略变化时）并验证安装后刷新能获得新版本。
-5. 提交 PNG、WebP、PDF、数据 JS、m4a、manifest 与离线清单，一并推送。
+5. 提交 PNG、WebP、PDF、数据 JS、m4a、视频发布版 MP4、各 manifest 与离线清单，一并推送；原始视频备份不放进项目资源目录。
 
 ## 6. 离线下载如何工作
 

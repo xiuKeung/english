@@ -47,7 +47,7 @@
       </nav>
 
       <section class="section reader-section" id="reader" aria-labelledby="reader-title">
-        <div class="learning-switch" role="tablist" aria-label="学习模式"><button class="active" id="reader-mode" type="button" role="tab" aria-selected="true">📖 点读</button><button id="vocabulary-mode" type="button" role="tab" aria-selected="false">🔤 单词</button></div>
+        <div class="learning-switch" role="tablist" aria-label="学习模式"><button class="active" id="reader-mode" type="button" role="tab" aria-selected="true">📖 点读</button><button id="vocabulary-mode" type="button" role="tab" aria-selected="false">🔤 单词</button><button id="video-mode" type="button" role="tab" aria-selected="false">▶ 视频</button></div>
         <div id="reader-content"><div class="section-heading"><div><h2 id="reader-title">点读</h2></div><div class="reader-controls"><button class="slow-button" id="toggle-slow" type="button">🐢 慢速：关</button><span class="count">紫色圈可点击</span></div></div>
           <div class="page-tabs" id="page-tabs" aria-label="课本页选择"></div>
           <div class="reader-stage" id="reader-stage" aria-busy="true"><div class="initial-reader-loader" role="status"><span></span><span>正在准备教材…</span></div></div>
@@ -60,6 +60,11 @@
         <div class="learning-record" id="learning-record" hidden></div>
         <div class="vocab-study" id="vocab-study"></div>
         <div class="vocab-practice" id="vocab-practice" hidden></div>
+      </section>
+
+      <section class="section video-section" id="video-section" aria-labelledby="video-title" hidden>
+        <div class="section-heading"><h2 id="video-title">单元视频</h2></div>
+        <div id="video-content" class="video-content"></div>
       </section>
 
       <section class="section sentences" id="sentences" aria-labelledby="sentences-title" hidden>
@@ -106,6 +111,7 @@
     <script defer src="./content/curricula/shenzhen-hj-2025/grade-2/semester-1/practice/vocabulary/word-list-1.js"></script>
     <script defer src="./resources/curricula/shenzhen-hj-2025-grade-2-semester-1/audio/manifest.js"></script>
     <script defer src="./resources/curricula/shenzhen-hj-2025-grade-2-semester-1/offline-assets.js"></script>
+    <script defer src="./resources/curricula/shenzhen-hj-2025-grade-2-semester-1/videos/manifest.js"></script>
     <script defer src="./main.js"></script>
   </body>
 </html>
