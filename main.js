@@ -326,6 +326,7 @@ function renderVocabulary(activeUnit) {
 }
 function renderUnitVideo(activeUnit) {
   const entries=window.ENGLISH_UNIT_VIDEOS?.[activeUnit.id]||[], content=$("#video-content");
+  updateVideoOfflineButton(activeUnit);
   content.querySelector("video")?.pause();
   content.replaceChildren();
   if(!entries.length) { content.innerHTML='<div class="video-empty">本单元视频尚未添加。</div>'; return; }
@@ -447,53 +448,126 @@ function setupAppInstall() {
     showToast("请使用浏览器菜单中的“安装应用”或“添加到主屏幕”。");
   });
 }
-function formatBytes(bytes) { return `${(bytes/1024/1024).toFixed(bytes>=10*1024*1024?0:1)} MB`; }
+function formatBytes(bytes) { return `${(bytes/1024/1024).toFixed(1)} MB`; }
+const offlineCacheName="little-ear-offline";
+const stored=(key)=>{ try { return localStorage.getItem(key); } catch (_) { return null; } };
+const saveStored=(key,value)=>{ try { localStorage.setItem(key,value); } catch (_) {} };
+const removeStored=(key)=>{ try { localStorage.removeItem(key); } catch (_) {} };
+const selectedCourseId=()=>$("#curriculum-select")?.value||window.ENGLISH_OFFLINE_COURSE_ID;
+const selectedOfflinePack=()=>window.ENGLISH_OFFLINE_COURSES?.[selectedCourseId()];
+async function loadOfflinePack(courseId) {
+  if(window.ENGLISH_OFFLINE_COURSES?.[courseId])return;
+  if(!/^[a-z0-9-]+$/.test(courseId))return;
+  const script=document.createElement("script");
+  script.src=`./resources/curricula/${courseId}/offline-assets.js`;
+  await new Promise((resolve)=>{ script.onload=resolve; script.onerror=resolve; document.head.append(script); });
+}
+async function cachedFileMatches(response,expected) {
+  if(response?.status!==200||!expected||!window.crypto?.subtle)return false;
+  const digest=await crypto.subtle.digest("SHA-256",await response.clone().arrayBuffer());
+  return Array.from(new Uint8Array(digest),(byte)=>byte.toString(16).padStart(2,"0")).join("")===expected;
+}
 function setupOfflineDownload() {
-  const button=$("#download-offline"), assets=window.ENGLISH_OFFLINE_ASSETS||[], version=window.ENGLISH_OFFLINE_ASSET_VERSION, courseId=window.ENGLISH_OFFLINE_COURSE_ID||"current";
-  if (!button || !assets.length || !("caches" in window)) { button?.setAttribute("hidden",""); return; }
-  const completeKey=`little-ear:offline-version:${courseId}`, progressKey=`little-ear:offline-progress:${courseId}`;
-  const saved=(key)=>{ try { return localStorage.getItem(key); } catch (_) { return null; } };
-  const save=(key,value)=>{ try { localStorage.setItem(key,value); } catch (_) {} };
-  const remove=(key)=>{ try { localStorage.removeItem(key); } catch (_) {} };
-  const ready=()=>saved(completeKey)===version;
-  const resumable=()=>saved(progressKey)===version;
-  const label=()=>{ button.textContent=ready()?"✓ 已离线":resumable()?"⇩ 继续离线下载":`⇩ 离线下载 ${formatBytes(window.ENGLISH_OFFLINE_ASSET_BYTES||0)}`; };
-  window.addEventListener("offline-audio-missing",()=>{ remove(completeKey); label(); });
+  const button=$("#download-offline");
+  if (!button || !("caches" in window)) { button?.setAttribute("hidden",""); return; }
+  const label=()=>{
+    const pack=selectedOfflinePack(); button.hidden=!pack?.assets?.length;
+    if(!pack)return;
+    const completeKey=`little-ear:offline-version:${pack.courseId}`, progressKey=`little-ear:offline-progress:${pack.courseId}`;
+    button.textContent=stored(completeKey)===pack.version?"✓ 已离线":stored(progressKey)===pack.version?"⇩ 继续离线下载":`⇩ 离线下载 ${formatBytes(pack.bytes)}`;
+  };
+  window.addEventListener("offline-audio-missing",()=>{ removeStored(`little-ear:offline-version:${selectedCourseId()}`); label(); });
+  $("#curriculum-select")?.addEventListener("change",async()=>{ label(); await loadOfflinePack(selectedCourseId()); label(); updateVideoOfflineButton(unit); });
   label();
   button.addEventListener("click",async()=>{
-    if(ready()) { showToast("本册资源已可离线使用。"); return; }
+    const pack=selectedOfflinePack(); if(!pack)return;
+    const {assets,version,courseId,hashes,sizes}=pack;
+    const completeKey=`little-ear:offline-version:${courseId}`, progressKey=`little-ear:offline-progress:${courseId}`;
+    if(stored(completeKey)===version) { showToast("本册资源已可离线使用。"); return; }
     button.disabled=true;
     try {
-      const cache=await caches.open("little-ear-offline"), hashes=window.ENGLISH_OFFLINE_ASSET_HASHES||{};
-      let finished=0, cursor=0, downloaded=0, failed=false;
-      const matches=async(response,expected)=>{
-        if(!response?.ok||!expected||!window.crypto?.subtle)return false;
-        const digest=await crypto.subtle.digest("SHA-256",await response.clone().arrayBuffer());
-        return Array.from(new Uint8Array(digest),(byte)=>byte.toString(16).padStart(2,"0")).join("")===expected;
-      };
-      const update=()=>{ button.textContent=`检查更新 ${Math.round(finished/assets.length*100)}% · 下载 ${downloaded} 项`; };
+      const cache=await caches.open(offlineCacheName);
+      let finished=0, finishedBytes=0, cursor=0, downloaded=0, failed=false;
+      const update=()=>{ if(selectedCourseId()===courseId)button.textContent=`检查更新 ${Math.round(pack.bytes?finishedBytes/pack.bytes*100:finished/assets.length*100)}% · 下载 ${downloaded} 项`; };
       const worker=async()=>{ try { while(!failed&&cursor<assets.length) {
         const asset=assets[cursor++], expected=hashes[asset];
         // Hash cached bytes, so older installations without per-file metadata
         // can also reuse unchanged downloads. Missing/evicted files are repaired.
-        if(!await matches(await cache.match(asset),expected)) {
+        if(!await cachedFileMatches(await cache.match(asset),expected)) {
           const response=await fetch(asset,{cache:"reload"});
-          if(!response.ok||(expected&&window.crypto?.subtle&&!await matches(response,expected)))throw new Error(asset);
+          if(!await cachedFileMatches(response,expected))throw new Error(asset);
           await cache.put(asset,response); downloaded++;
         }
-        finished++; if(finished%8===0||finished===assets.length)update();
+        finished++; finishedBytes+=sizes[asset]||0; if(finished%8===0||finished===assets.length)update();
       } } catch(error) { failed=true; throw error; } };
-      save(progressKey,version); update();
+      saveStored(progressKey,version); update();
       const results=await Promise.allSettled(Array.from({length:4},worker));
-      if(results.some((result)=>result.status==="rejected"))throw new Error("Offline update interrupted");
-      save(completeKey,version); remove(progressKey); button.disabled=false; label(); showToast(`离线资源已就绪，更新 ${downloaded} 项。`);
+      const rejected=results.find((result)=>result.status==="rejected");
+      if(rejected)throw rejected.reason;
+      saveStored(completeKey,version); removeStored(progressKey); button.disabled=false; label(); showToast(`本册离线资源已就绪，更新 ${downloaded} 项。`);
     }
-    catch(error) { button.disabled=false; label(); showToast("下载中断，请检查网络后重试。"); }
+    catch(error) { button.disabled=false; label(); showToast(error?.name==="QuotaExceededError"?"浏览器存储空间不足，请清理空间后重试。":"下载中断，请检查网络后重试。"); }
+  });
+}
+const videoDownloads=new Map();
+async function updateVideoOfflineButton(activeUnit) {
+  const button=$("#download-unit-video"); if(!button)return;
+  const courseId=selectedCourseId(), pack=selectedOfflinePack()?.videoPacks?.[activeUnit.id];
+  const visibleVideoUrls=(window.ENGLISH_UNIT_VIDEOS?.[activeUnit.id]||[]).map((entry)=>entry.src);
+  button.hidden=!("caches" in window)||!pack?.assets?.length||pack.assets.some((asset)=>!visibleVideoUrls.includes(asset));
+  if(button.hidden)return;
+  const key=`${courseId}:${activeUnit.id}`, running=videoDownloads.get(key);
+  button.disabled=!!running;
+  if(running) { button.textContent=running; return; }
+  const completeKey=`little-ear:offline-video:${key}`, progressKey=`little-ear:offline-video-progress:${key}`;
+  const label=stored(completeKey)===pack.version?"✓ 已离线缓存":stored(progressKey)===pack.version?"⇩ 继续离线缓存":`⇩ 离线缓存 ${formatBytes(pack.bytes)}`;
+  button.textContent=label;
+  if(stored(completeKey)===pack.version) {
+    const cache=await caches.open(offlineCacheName);
+    if(selectedCourseId()!==courseId||unit.id!==activeUnit.id)return;
+    const present=await Promise.all(pack.assets.map((asset)=>cache.match(asset).then((response)=>response?.status===200)));
+    if(present.some((entry)=>!entry)&&!videoDownloads.has(key)) { removeStored(completeKey); button.textContent=`⇩ 离线缓存 ${formatBytes(pack.bytes)}`; }
+  }
+}
+function setupVideoOfflineDownload() {
+  const button=$("#download-unit-video"); if(!button)return;
+  button.addEventListener("click",async()=>{
+    const courseId=selectedCourseId(), unitId=unit.id, pack=selectedOfflinePack()?.videoPacks?.[unitId];
+    if(!pack?.assets?.length||!("caches" in window))return;
+    const key=`${courseId}:${unitId}`; if(videoDownloads.has(key))return;
+    const completeKey=`little-ear:offline-video:${key}`, progressKey=`little-ear:offline-video-progress:${key}`;
+    videoDownloads.set(key,"离线缓存 0%"); updateVideoOfflineButton(unit);
+    try {
+      const cache=await caches.open(offlineCacheName);
+      let done=0, downloaded=0;
+      saveStored(progressKey,pack.version);
+      for(const asset of pack.assets) {
+        if(!await cachedFileMatches(await cache.match(asset),pack.hashes[asset])) {
+          const response=await fetch(asset,{cache:"reload"});
+          if(!await cachedFileMatches(response,pack.hashes[asset]))throw new Error(asset);
+          await cache.put(asset,response); downloaded++;
+        }
+        done+=pack.sizes[asset]||0;
+        videoDownloads.set(key,`离线缓存 ${Math.round(done/pack.bytes*100)}%`);
+        if(selectedCourseId()===courseId&&unit.id===unitId)updateVideoOfflineButton(unit);
+      }
+      // Remove an older URL revision of the same video, keeping other units.
+      const paths=new Set(pack.assets.map((asset)=>new URL(asset,location.href).pathname));
+      const current=new Set(pack.assets.map((asset)=>new URL(asset,location.href).href));
+      for(const request of await cache.keys()) {
+        const url=new URL(request.url);
+        if(paths.has(url.pathname)&&!current.has(url.href))await cache.delete(request);
+      }
+      saveStored(completeKey,pack.version); removeStored(progressKey);
+      showToast(downloaded?"本单元视频离线缓存完成。":"本单元视频已在离线缓存中。");
+    } catch(error) { showToast(error?.name==="QuotaExceededError"?"浏览器存储空间不足，请清理空间后重试。":"视频离线缓存中断，请检查网络后重试。"); }
+    finally { videoDownloads.delete(key); if(selectedCourseId()===courseId&&unit.id===unitId)updateVideoOfflineButton(unit); }
   });
 }
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 setupAppInstall();
 setupOfflineDownload();
+setupVideoOfflineDownload();
 setupRecording();
 try { const remembered = localStorage.getItem("little-ear:last-unit"); const rememberedUnit = units.find((entry) => entry.id === remembered); if (rememberedUnit) unit = rememberedUnit; } catch (_) {}
 if (unit) render(unit);
