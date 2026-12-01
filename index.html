@@ -17,7 +17,7 @@
       .curriculum-select { padding: 6px 25px 6px 9px; border: 1px solid #d8c3ec; border-radius: 999px; color: var(--purple); background: #faf6ff; font: inherit; font-size: .78rem; font-weight: 900; }
       .offline-button { padding: 6px 9px; border: 1px solid #9cc9bd; border-radius: 999px; color: #227158; background: #f1fbf6; font-size: .72rem; font-weight: 900; white-space: nowrap; }
       .initial-reader-loader { display: grid; min-height: min(68vw, 420px); place-items: center; align-content: center; gap: 12px; color: var(--muted); background: linear-gradient(135deg,#fffaf1,#f6efff); font-size: .9rem; font-weight: 800; }
-      .initial-reader-loader span { width: 26px; height: 26px; border: 3px solid #dfc9f6; border-top-color: var(--purple); border-radius: 50%; animation: reader-spin .8s linear infinite; }
+      .initial-reader-loader .reader-spinner { width: 26px; height: 26px; border: 3px solid #dfc9f6; border-top-color: var(--purple); border-radius: 50%; animation: reader-spin .8s linear infinite; }
       @media (max-width: 480px) { .topbar { align-items:flex-start; flex-wrap:wrap; gap:8px; } .topbar-actions { width:100%; justify-content:flex-end; gap:7px; } .offline-button { padding:5px 7px; font-size:.66rem; } }
       @media (max-width: 360px) { .study-actions { gap: 6px; } .study-actions button { padding: 10px 9px; font-size: .82rem; } }
     </style>
@@ -50,7 +50,7 @@
         <div class="learning-switch" role="tablist" aria-label="学习模式"><button class="active" id="reader-mode" type="button" role="tab" aria-selected="true">📖 点读</button><button id="vocabulary-mode" type="button" role="tab" aria-selected="false">🔤 单词</button><button id="video-mode" type="button" role="tab" aria-selected="false">▶ 视频</button></div>
         <div id="reader-content"><div class="section-heading"><div><h2 id="reader-title">点读</h2></div><div class="reader-controls"><button class="slow-button" id="toggle-slow" type="button">🐢 慢速：关</button><span class="count">紫色圈可点击</span></div></div>
           <div class="page-tabs" id="page-tabs" aria-label="课本页选择"></div>
-          <div class="reader-stage" id="reader-stage" aria-busy="true"><div class="initial-reader-loader" role="status"><span></span><span>正在准备教材…</span></div></div>
+          <div class="reader-stage" id="reader-stage" aria-busy="true"><div class="initial-reader-loader" role="status"><span class="reader-spinner" aria-hidden="true"></span><span>正在准备教材…</span></div></div>
         </div>
       </section>
 
