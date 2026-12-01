@@ -158,7 +158,7 @@ docs/                              本指南及专题规范
    ffmpeg -i input.mp4 -vf scale=720:-2 -c:v libx264 -preset veryfast -crf 25 -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart unitN-web.mp4
    ```
 
-4. 在视频清单中按单元登记网页文件路径；路径相对 `index.html`，必须指向实际存在的文件：
+4. 在视频清单中按单元登记网页文件路径；路径相对 `index.html`，必须指向实际存在的文件。更新已有视频时，在路径后加该文件 SHA-256 的前 8 位作为 `?v=` 查询参数，让浏览器重新下载新版本：
 
    ```js
    window.ENGLISH_UNIT_VIDEOS = {
