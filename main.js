@@ -208,7 +208,7 @@ function playSpelling(item,button) {
     letters.forEach((node)=>node.classList.remove('active'));
     while(index<letters.length&&!/^[a-z]$/i.test(letters[index].textContent))index++;
     if(index>=letters.length) { stopSpelling(); return; }
-    const node=letters[index++], audio=new Audio(`./resources/shared/audio/alphabet/${node.textContent.toLowerCase()}-v2.m4a`); state.spellingAudio=audio;
+    const node=letters[index++], letter=node.textContent.toLowerCase(), version="aegmw".includes(letter)?3:2, audio=new Audio(`./resources/shared/audio/alphabet/${letter}-v${version}.m4a`); state.spellingAudio=audio;
     setAudioSpeed(audio,state.slow?.6:.8);
     audio.addEventListener('playing',()=>{ if(token===spellingToken)node.classList.add('active'); });
     audio.addEventListener('ended',next,{once:true});
