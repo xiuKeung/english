@@ -24,4 +24,30 @@ button { font:inherit; cursor:pointer; }
 .topbar-actions { display:flex; flex:0 0 auto; align-items:center; gap:10px; }.install-button { padding:6px 9px; border:1px solid #c9addf; border-radius:999px; color:var(--purple); background:#faf6ff; font-size:.72rem; font-weight:900; white-space:nowrap; } @media (max-width:480px) { .install-button { padding:5px 7px; font-size:.66rem; } }
 .jump-nav[hidden], .section[hidden] { display:none; }
 .reader-loader .reader-loader-text { white-space:nowrap; }
+.dictation-meaning { margin:0; color:#000; font-size:1rem; font-weight:800; text-align:center; }
+.dictation-display { font-family:inherit; letter-spacing:.12em; }
+.dictation-hint { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; color:var(--muted); font-size:.9rem; font-weight:700; }
+.dictation-hint button { flex:0 0 auto; padding:8px 11px; border:1px solid #d8c3ec; border-radius:10px; color:var(--purple); background:#fff; font-weight:800; }
+.dictation-hint button:disabled { opacity:.45; cursor:default; }
+@media(max-width:480px) { .dictation-hint { align-items:flex-start; flex-direction:column; }.dictation-hint button { align-self:flex-end; } }
+.memory-entry,.memory-controls { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:18px; }
+.memory-entry button,.memory-controls button,.memory-header button,.memory-complete button { padding:10px 14px; border:1px solid #c9addf; border-radius:12px; color:var(--purple); background:#fff; font-weight:850; }
+.memory-entry [data-memory-start],.memory-controls .primary-action,.memory-complete button { color:#fff; border-color:var(--purple); background:var(--purple); }
+.memory-controls button:disabled { opacity:.45; cursor:default; }
+.memory-header { display:flex; align-items:start; justify-content:space-between; gap:10px; }
+.memory-header .study-progress { padding-top:9px; }
+.memory-header button { flex:0 0 auto; padding:7px 10px; font-size:.82rem; }
+.memory-preview-word { overflow-wrap:anywhere; font-size:clamp(1.8rem,6vw,3.4rem); }
+.memory-instruction { margin:14px 0 0; color:var(--muted); font-size:.9rem; font-weight:750; text-align:center; }
+.memory-recall-meaning { margin:10px 0 20px; color:#000; font-size:clamp(1.2rem,4.5vw,1.6rem); font-weight:900; text-align:center; }
+.memory-display { min-height:56px; margin-top:18px; font-size:clamp(1.3rem,5vw,1.7rem); line-height:1.5; overflow-wrap:anywhere; }
+.memory-tiles { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:20px; }
+.memory-tiles button { min-height:44px; padding:9px 16px; border:1px solid #d8c3ec; border-radius:12px; color:var(--purple); background:#fff; font-weight:900; }
+.memory-tiles button:disabled { opacity:.35; cursor:default; }
+.memory-feedback,.memory-complete { display:grid; min-height:250px; place-content:center; padding:20px; border:1px solid #eadcf9; border-radius:20px; background:#fff; text-align:center; }
+.memory-feedback h3,.memory-complete h3 { margin:0; color:var(--purple); font-size:1.35rem; }
+.memory-feedback.wrong h3 { color:#b04454; }
+.memory-feedback p,.memory-complete p { margin:10px 0 0; }
+.memory-answer { color:var(--purple); font-size:clamp(1.7rem,6vw,2.5rem); font-weight:900; overflow-wrap:anywhere; }
+.memory-complete button { margin:18px auto 0; }
 .book-card { width:100%; color:var(--ink); text-align:left; cursor:pointer; }.book-card:hover,.book-card:focus-visible { border-color:#ad80dc; background:#fffdf8; }.book-card h3 b { color:var(--purple); }.book-modal { position:fixed; z-index:20; inset:0; display:grid; place-items:center; padding:18px; }.book-modal[hidden] { display:none; }.modal-backdrop { position:absolute; inset:0; border:0; background:rgba(35,22,54,.72); }.modal-sheet { position:relative; z-index:1; width:min(660px,100%); max-height:calc(100vh - 36px); overflow:auto; padding:18px; border-radius:24px; background:#fffaf1; box-shadow:0 20px 60px rgba(0,0,0,.3); }.modal-header { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:12px; }.modal-header h2 { margin:0; font-size:1.35rem; }.close-button { display:grid; place-items:center; flex:0 0 38px; width:38px; height:38px; border:0; border-radius:50%; color:var(--purple); background:#eee2ff; font-size:1.7rem; line-height:1; }.modal-sheet img { display:block; width:100%; border-radius:10px; }
