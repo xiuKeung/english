@@ -23,7 +23,7 @@ self.addEventListener("fetch", (event) => {
   // Always fetch app code, course data and the course's offline manifest first.
   // A changed offline-manifest version then makes the download button offer a
   // refresh; pages and audio remain cache-first until the user accepts it.
-  const isFreshCode=event.request.mode === "navigate" || /\/(?:main\.js|style\.css|index\.html)$/.test(url.pathname) || /\/content\/.*\.js$/.test(url.pathname) || /\/resources\/curricula\/[^/]+\/(?:offline-assets\.js|audio\/manifest\.js|videos\/manifest\.js)$/.test(url.pathname);
+  const isFreshCode=event.request.mode === "navigate" || /\/(?:main\.js|style\.css|index\.html|manifest\.webmanifest)$/.test(url.pathname) || /\/content\/.*\.js$/.test(url.pathname) || /\/resources\/curricula\/[^/]+\/(?:offline-assets\.js|audio\/manifest\.js|videos\/manifest\.js)$/.test(url.pathname);
   if (isFreshCode) {
     const freshRequest=/\/offline-assets\.js$/.test(url.pathname) ? new Request(event.request,{cache:"no-store"}) : event.request;
     event.respondWith(fetch(freshRequest).then((response) => {

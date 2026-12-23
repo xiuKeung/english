@@ -24,6 +24,12 @@ button { font:inherit; cursor:pointer; }
 .topbar-actions { display:flex; flex:0 0 auto; align-items:center; gap:10px; }.install-button { padding:6px 9px; border:1px solid #c9addf; border-radius:999px; color:var(--purple); background:#faf6ff; font-size:.72rem; font-weight:900; white-space:nowrap; } @media (max-width:480px) { .install-button { padding:5px 7px; font-size:.66rem; } }
 .jump-nav[hidden], .section[hidden] { display:none; }
 .reader-loader .reader-loader-text { white-space:nowrap; }
+.reader-stage { touch-action:pan-y; }
+.hero[hidden],.unit-dock[hidden] { display:none; }
+.course-empty { min-height:260px; margin-top:22px; padding:clamp(24px,5vw,42px); border:1px solid #eadcf9; border-radius:26px; background:linear-gradient(145deg,#fff,#f8f1ff); box-shadow:var(--shadow); text-align:center; }
+.course-empty h1 { margin:28px 0 12px; color:var(--purple); font-size:clamp(1.5rem,5vw,2.2rem); }
+.course-empty p { max-width:30rem; margin:0 auto; color:var(--muted); line-height:1.7; font-weight:750; }
+.book-page-canvas > img { user-select:none; -webkit-user-drag:none; }
 .dictation-meaning { margin:0; color:#000; font-size:1rem; font-weight:800; text-align:center; }
 .dictation-display { font-family:inherit; letter-spacing:.12em; }
 .dictation-hint { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; color:var(--muted); font-size:.9rem; font-weight:700; }

@@ -1,5 +1,7 @@
 const units = [window.ENGLISH_UNIT_1, window.ENGLISH_UNIT_2, window.ENGLISH_UNIT_3, window.ENGLISH_UNIT_4, window.ENGLISH_UNIT_5, window.ENGLISH_UNIT_6, window.ENGLISH_OTHER].filter(Boolean);
 let unit = units[0];
+const readyCourseId="shenzhen-hj-2025-grade-2-semester-1";
+const courseCatalog=Array.from({length:6},(_,index)=>index+1).flatMap((grade)=>[1,2].map((semester)=>({id:`shenzhen-hj-2025-grade-${grade}-semester-${semester}`,label:`${["一","二","三","四","五","六"][grade-1]}年级 · ${semester===1?"上册":"下册"}`,ready:grade===2&&semester===1})));
 const audioRoot = "./resources/curricula/shenzhen-hj-2025-grade-2-semester-1/audio";
 const icons = { feel:"✋", see:"👀", smell:"🌼", hear:"👂", taste:"🍓", kitten:"🐱", puppy:"🐶", rabbit:"🐰", flowers:"💐", egg:"🥚" };
 const state = { slow:false, selected:null, audio:null, queue:[], queueIndex:0, recorder:null, chunks:[], recordUrl:null, speechToken:0, speechWakeTimer:null, preferredVoice:null, dictationAutoTimer:null };
@@ -149,6 +151,10 @@ function revealTabGroup(container, activeTab, behavior="smooth") {
   const groupLeft=first.offsetLeft-8, groupRight=last.offsetLeft+last.offsetWidth+8;
   const target=Math.max(0,Math.min(container.scrollWidth-container.clientWidth,(groupLeft+groupRight-container.clientWidth)/2));
   container.scrollTo({left:target,behavior});
+}
+function pageIndexAfterSwipe(index, deltaX, deltaY, pageCount) {
+  if(pageCount<1||Math.abs(deltaX)<48||Math.abs(deltaX)<Math.abs(deltaY)*1.25)return null;
+  return Math.max(0,Math.min(pageCount-1,index+(deltaX<0?1:-1)));
 }
 function escapeHtml(text) { return String(text).replace(/[&<>'"]/g, (character) => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"})[character]); }
 function shuffle(items) { return [...items].sort(() => Math.random() - .5); }
@@ -474,6 +480,7 @@ function showLearningView(view, {scroll=true}={}) {
 }
 function renderTextbookReader(unit) {
   const allItems = [...unit.words, ...unit.sentences]; const tabs = $("#page-tabs"), stage = $("#reader-stage");
+  let currentPageIndex=0, swipeStart=null, pointerStart=null, wheelTravel=0, wheelLastAt=0, wheelSwitched=false;
   const tabLabel = (label) => label.match(/第\s*\d+\s*页/)?.[0] || label;
   const pageStorageKey = `little-ear:last-page:${unit.id}`;
   const warmPage = (page) => {
@@ -483,10 +490,12 @@ function renderTextbookReader(unit) {
     if ("requestIdleCallback" in window) requestIdleCallback(preload,{timeout:2500}); else setTimeout(preload,250);
   };
   function showPage(index, {remember=true, scrollTab=true}={}) {
+    if(index<0||index>=unit.pages.length)return;
+    currentPageIndex=index;
     const page = unit.pages[index]; tabs.querySelectorAll("button").forEach((button, buttonIndex)=>button.classList.toggle("active",buttonIndex===index));
     if (remember) try { localStorage.setItem(pageStorageKey, page.image); } catch (_) {}
     stage.setAttribute("aria-busy", "true");
-    stage.innerHTML = `<div class="book-page is-loading"><div class="book-page-canvas"><div class="reader-loader" role="status"><span class="reader-spinner" aria-hidden="true"></span><span class="reader-loader-text">正在打开${tabLabel(page.label)}</span></div><img src="${optimizedPageImage(page.image)}" alt="${page.label}" fetchpriority="high" decoding="async" />${page.hotspots.map(([id,left,top,width,height])=>{ const item=allItems.find((entry)=>entry.id===id); const [expandedLeft, expandedTop, expandedWidth, expandedHeight] = expandedHotspot(left, top, width, height); return item ? `<button class="hotspot" data-id="${id}" style="left:${expandedLeft}%;top:${expandedTop}%;width:${expandedWidth}%;height:${expandedHeight}%" aria-label="播放：${item.text}"></button>` : ""; }).join("")}</div></div>`;
+    stage.innerHTML = `<div class="book-page is-loading"><div class="book-page-canvas"><div class="reader-loader" role="status"><span class="reader-spinner" aria-hidden="true"></span><span class="reader-loader-text">正在打开${tabLabel(page.label)}</span></div><img src="${optimizedPageImage(page.image)}" alt="${page.label}" fetchpriority="high" decoding="async" draggable="false" />${page.hotspots.map(([id,left,top,width,height])=>{ const item=allItems.find((entry)=>entry.id===id); const [expandedLeft, expandedTop, expandedWidth, expandedHeight] = expandedHotspot(left, top, width, height); return item ? `<button class="hotspot" data-id="${id}" style="left:${expandedLeft}%;top:${expandedTop}%;width:${expandedWidth}%;height:${expandedHeight}%" aria-label="播放：${item.text}"></button>` : ""; }).join("")}</div></div>`;
     const bookPage = stage.querySelector(".book-page"), image = bookPage.querySelector("img"), loader = bookPage.querySelector(".reader-loader");
     const loaded = () => { bookPage.classList.remove("is-loading"); loader.remove(); stage.removeAttribute("aria-busy"); warmPage(unit.pages[index - 1]); warmPage(unit.pages[index + 1]); };
     image.addEventListener("load", loaded, {once:true}); image.addEventListener("error", () => { loader.textContent="这一页暂时打不开，请稍后重试。"; stage.removeAttribute("aria-busy"); }, {once:true});
@@ -494,6 +503,58 @@ function renderTextbookReader(unit) {
     if (scrollTab) revealTabGroup(tabs,tabs.querySelectorAll("button")[index],remember ? "smooth" : "auto");
     stage.querySelectorAll(".hotspot").forEach((node)=>node.addEventListener("click",()=>{ const item=allItems.find((entry)=>entry.id===node.dataset.id); if(item) play(item,node); }));
   }
+  stage.ontouchstart=(event)=>{
+    swipeStart=event.touches.length===1?{x:event.touches[0].clientX,y:event.touches[0].clientY}:null;
+  };
+  stage.ontouchmove=(event)=>{ if(event.touches.length!==1)swipeStart=null; };
+  stage.ontouchcancel=()=>{ swipeStart=null; };
+  stage.ontouchend=(event)=>{
+    const start=swipeStart; swipeStart=null;
+    if(!start||event.changedTouches.length!==1)return;
+    const touch=event.changedTouches[0];
+    const next=pageIndexAfterSwipe(currentPageIndex,touch.clientX-start.x,touch.clientY-start.y,unit.pages.length);
+    if(next===null)return;
+    if(event.cancelable)event.preventDefault();
+    if(next!==currentPageIndex)showPage(next);
+  };
+  stage.onpointerdown=(event)=>{
+    pointerStart=(event.pointerType==="mouse"||event.pointerType==="pen")&&event.button===0?{id:event.pointerId,x:event.clientX,y:event.clientY}:null;
+  };
+  stage.onpointercancel=()=>{ pointerStart=null; };
+  stage.onpointerleave=()=>{ pointerStart=null; };
+  stage.onpointerup=(event)=>{
+    const start=pointerStart; pointerStart=null;
+    if(!start||start.id!==event.pointerId)return;
+    const next=pageIndexAfterSwipe(currentPageIndex,event.clientX-start.x,event.clientY-start.y,unit.pages.length);
+    if(next===null)return;
+    stage.readerSwipeClickUntil=Date.now()+120;
+    if(event.cancelable)event.preventDefault();
+    if(next!==currentPageIndex)showPage(next);
+  };
+  if(!stage.readerSwipeClickGuard) {
+    stage.addEventListener("click",(event)=>{
+      if(Date.now()>=(stage.readerSwipeClickUntil||0))return;
+      stage.readerSwipeClickUntil=0;
+      event.preventDefault(); event.stopImmediatePropagation();
+    },true);
+    stage.readerSwipeClickGuard=true;
+  }
+  stage.onwheel=(event)=>{
+    const horizontal=event.deltaX||(event.shiftKey?event.deltaY:0);
+    const vertical=event.deltaX?event.deltaY:(event.shiftKey?0:event.deltaY);
+    if(Math.abs(horizontal)<1||Math.abs(horizontal)<Math.abs(vertical)*1.2)return;
+    if(event.cancelable)event.preventDefault();
+    const now=Date.now();
+    if(now-wheelLastAt>250) { wheelTravel=0; wheelSwitched=false; }
+    else if(!wheelSwitched&&Math.sign(horizontal)!==Math.sign(wheelTravel))wheelTravel=0;
+    wheelLastAt=now;
+    if(wheelSwitched)return;
+    wheelTravel+=horizontal*(event.deltaMode===1?16:event.deltaMode===2?stage.clientWidth:1);
+    if(Math.abs(wheelTravel)<60)return;
+    const next=pageIndexAfterSwipe(currentPageIndex,-wheelTravel,0,unit.pages.length);
+    wheelTravel=0; wheelSwitched=true;
+    if(next!==null&&next!==currentPageIndex)showPage(next);
+  };
   tabs.innerHTML=unit.pages.map((page,index)=>`<button type="button" class="${index===0?"active":""}">${tabLabel(page.label)}</button>`).join("");
   tabs.querySelectorAll("button").forEach((button,index)=>button.addEventListener("click",()=>{
     showPage(index);
@@ -578,6 +639,33 @@ const saveStored=(key,value)=>{ try { localStorage.setItem(key,value); } catch (
 const removeStored=(key)=>{ try { localStorage.removeItem(key); } catch (_) {} };
 const selectedCourseId=()=>$("#curriculum-select")?.value||window.ENGLISH_OFFLINE_COURSE_ID;
 const selectedOfflinePack=()=>window.ENGLISH_OFFLINE_COURSES?.[selectedCourseId()];
+function applyCourseSelection() {
+  const selected=courseCatalog.find((entry)=>entry.id===selectedCourseId())||courseCatalog.find((entry)=>entry.id===readyCourseId);
+  document.title=`小耳朵英语 · ${selected.label.replace(" · ","")}`;
+  const empty=$("#course-empty"), ready=selected.ready;
+  empty.hidden=ready;
+  $("#top").hidden=!ready;
+  $(".unit-dock").hidden=!ready;
+  if(ready) { $("#reader").hidden=false; render(unit); return; }
+  stopAudio();
+  $("#reader").hidden=true;
+  $("#vocabulary").hidden=true;
+  $("#video-section").hidden=true;
+  $("#course-empty-title").textContent=selected.label.replace(" · ","");
+  $("#download-offline").hidden=true;
+  $("#download-unit-video").hidden=true;
+}
+function setupCurriculumSelect() {
+  const select=$("#curriculum-select");
+  select.innerHTML=courseCatalog.map((entry)=>`<option value="${entry.id}">${entry.label}</option>`).join("");
+  const remembered=stored("little-ear:last-course");
+  select.value=courseCatalog.some((entry)=>entry.id===remembered)?remembered:readyCourseId;
+  select.addEventListener("change",()=>{
+    if(!courseCatalog.some((entry)=>entry.id===select.value))return;
+    saveStored("little-ear:last-course",select.value);
+    applyCourseSelection();
+  });
+}
 async function loadOfflinePack(courseId) {
   if(window.ENGLISH_OFFLINE_COURSES?.[courseId])return;
   if(!/^[a-z0-9-]+$/.test(courseId))return;
@@ -600,7 +688,7 @@ function setupOfflineDownload() {
     button.textContent=stored(completeKey)===pack.version?"✓ 已离线":stored(progressKey)===pack.version?"⇩ 继续离线下载":`⇩ 离线下载 ${formatBytes(pack.bytes)}`;
   };
   window.addEventListener("offline-audio-missing",()=>{ removeStored(`little-ear:offline-version:${selectedCourseId()}`); label(); });
-  $("#curriculum-select")?.addEventListener("change",async()=>{ label(); await loadOfflinePack(selectedCourseId()); label(); updateVideoOfflineButton(unit); });
+  $("#curriculum-select")?.addEventListener("change",async()=>{ label(); if(!courseCatalog.some((entry)=>entry.id===selectedCourseId()&&entry.ready))return; await loadOfflinePack(selectedCourseId()); label(); updateVideoOfflineButton(unit); });
   label();
   button.addEventListener("click",async()=>{
     const pack=selectedOfflinePack(); if(!pack)return;
@@ -691,10 +779,11 @@ function setupVideoOfflineDownload() {
 }
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 setupAppInstall();
+setupCurriculumSelect();
 setupOfflineDownload();
 setupVideoOfflineDownload();
 setupRecording();
 try { const remembered = localStorage.getItem("little-ear:last-unit"); const rememberedUnit = units.find((entry) => entry.id === remembered); if (rememberedUnit) unit = rememberedUnit; } catch (_) {}
-if (unit) render(unit);
+if (unit) applyCourseSelection();
 else showToast("课程内容加载失败，请刷新页面后重试。");
 window.addEventListener("resize",()=>requestAnimationFrame(fitHeroTitle));

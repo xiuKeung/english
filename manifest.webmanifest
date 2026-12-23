@@ -1,7 +1,7 @@
 {
-  "name": "小耳朵英语 · 二年级上册",
+  "name": "小耳朵英语",
   "short_name": "小耳朵英语",
-  "description": "二年级英语课本点读",
+  "description": "小学英语课本点读与单词学习",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",
