@@ -40,8 +40,10 @@ resources/curricula/<课程ID>/audio/manifest.js 自动生成的“内容 ID →
 resources/curricula/<课程ID>/videos/manifest.js 各单元视频清单；同目录只放适合网页播放的 MP4
 resources/curricula/<课程ID>/offline-assets.js        自动生成的离线资源、总字节数与版本号
 resources/brand/listen-speak-read-512.png             全站“听、说、读”主题图（Banner）
-resources/brand/listen-speak-read-180|192|512.png     浏览器 Tab、iOS 及 Android PWA 主屏幕图标
-resources/brand/listen-speak-read-maskable-512.png    Android 自适应图标与开屏图标
+resources/brand/listen-speak-read-180.png             iOS 主屏幕图标
+resources/brand/listen-speak-read-any-192|512-v4.png  浏览器 Tab 与普通 PWA 图标
+resources/brand/listen-speak-read-maskable-192|512-v4.png  Android 自适应图标与开屏图标
+tools/build-pwa-icons.py                              由同一主题图生成四种 PWA 图标
 tools/                             资源渲染、OCR、音频、WebP 构建脚本
 docs/                              本指南及专题规范
 ```
@@ -49,10 +51,10 @@ docs/                              本指南及专题规范
 ### 品牌图标约定
 
 - 所有全站视觉标识只放在 `resources/brand/`，目前唯一主题是 `listen-speak-read`：小朋友戴耳机读英语书，表达“听、说、读”。
-- `-512.png` 用于 Banner，`-192.png` 用于浏览器 Tab 与 Android PWA，`-180.png` 用于 iOS 添加到主屏幕；三者必须来自同一张主题图。
-- Android 的 Web App Manifest 另登记 `listen-speak-read-maskable-512.png`，`purpose` 必须为 `maskable`；普通图标仍保留 `any`。没有 `maskable` 时，系统可能在安装图标或开屏图标周围补白底。更新图标时同步更换资源 URL/版本、重建离线清单，并在已安装设备上重新添加主屏幕入口以验证系统缓存。
-- 开屏背景色取图标左上角的紫色 `#8b3fc5`，避免系统裁切图标后露出浅色边；页面工具栏的 `theme_color` 仍沿用页面浅色背景。
-- 安装图标必须是**满铺的方形画布**：不能在四角留下白底或透明留白。iOS 会自行套用主屏幕圆角蒙版，源图的白边会直接显示为难看的边框。
+- `-512.png` 用于 Banner，`-180.png` 用于 iOS 添加到主屏幕。Android 和浏览器 Tab 使用 `tools/build-pwa-icons.py` 从同一张 512 图生成的四张版本化 PNG；重新生成需要 Pillow。
+- Manifest 分别登记 `purpose: "any"` 与 `purpose: "maskable"` 的 192、512 图标。两类图标的主体位置和比例相同，人物、书和字母气泡位于中心半径为宽度 40% 的安全圆内。
+- 普通 `any` 图标外围透明；`maskable` 图标必须完全不透明，外围 RGB 与 Manifest 的 `background_color` `#8b3fc5` 完全一致。页面工具栏的 `theme_color` 仍沿用页面浅色背景。iOS 继续使用原有不透明 180 图标，由系统套用圆角。
+- 更新 Android 图标时，修改生成脚本的版本号，运行脚本，更新 Manifest、HTML、Service Worker 的图标路径和缓存版本，运行 `node tools/build-web-assets.mjs --course <课程ID>` 重建离线清单。部署后删除旧主屏幕入口，再从 Android 浏览器重新安装，并检查冷启动、热启动。若仍有二次放大，核实安装浏览器或容器的启动动画行为。
 - 不要重新创建或引用 `resources/icons/`：该旧目录已退役，避免出现两套不一致的应用图标。
 
 ### 文档如何使用

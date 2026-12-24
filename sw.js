@@ -1,6 +1,6 @@
-const CACHE = "little-ear-v10";
+const CACHE = "little-ear-v11";
 const OFFLINE_CACHE = "little-ear-offline";
-const APP_SHELL = ["./", "./index.html", "./style.css", "./main.js", "./manifest.webmanifest", "./resources/curricula/shenzhen-hj-2025-grade-2-semester-1/offline-assets.js"];
+const APP_SHELL = ["./", "./index.html", "./style.css", "./main.js", "./manifest.webmanifest?v=4", "./resources/brand/listen-speak-read-any-192-v4.png", "./resources/brand/listen-speak-read-any-512-v4.png", "./resources/brand/listen-speak-read-maskable-192-v4.png", "./resources/brand/listen-speak-read-maskable-512-v4.png", "./resources/curricula/shenzhen-hj-2025-grade-2-semester-1/offline-assets.js"];
 self.addEventListener("install", (event) => event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (event) => event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE && key !== OFFLINE_CACHE).map((key) => caches.delete(key)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (event) => {
