@@ -64,7 +64,7 @@ function speakFallback(text, done) {
 function play(item, node, done) {
   clearTimeout(state.practiceAutoTimer); state.practiceAutoTimer=null;
   stopSpelling();
-  const recordingPaths = window.recordedEnglishPaths(item.text, item.id);
+  const recordingPaths = window.recordedEnglishPaths(item.text, item.id, item.isVocabulary);
   if (recordingPaths) {
     let index = 0;
     const next = () => {
@@ -181,7 +181,7 @@ function vocabularyFor(activeUnit) {
   const curated = (window.ENGLISH_VOCABULARY_1 || []).filter((item) => item.unit === activeUnit.id);
   const seen = new Set(curated.map((item) => item.text.toLowerCase()));
   const extras = (activeUnit.words || []).filter((item) => !seen.has(item.text.toLowerCase()));
-  return [...curated, ...extras].map((item)=>({...item,audioId:vocabularyAudioId(activeUnit.id,item.text,item.id)}));
+  return [...curated, ...extras].map((item)=>({...item,isVocabulary:true,audioId:vocabularyAudioId(activeUnit.id,item.text,item.id)}));
 }
 const recordKey=(unitId)=>`little-ear:learning-record:shenzhen-hj-2025-grade-2-semester-1:${unitId}`;
 function loadLearningRecord(unitId) {

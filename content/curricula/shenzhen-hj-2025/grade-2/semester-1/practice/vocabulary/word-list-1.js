@@ -7,3 +7,11 @@ window.ENGLISH_VOCABULARY_1 = [
   ["unit-5", "cow", "奶牛"], ["unit-5", "sheep", "羊；绵羊"], ["unit-5", "duck", "鸭"], ["unit-5", "chick", "小鸡"], ["unit-5", "chicken", "鸡"], ["unit-5", "pig", "猪"],
   ["unit-6", "play with lanterns", "玩灯笼"], ["unit-6", "eat mooncakes", "吃月饼"], ["unit-6", "solve riddles", "猜谜语"], ["unit-6", "look at the moon", "赏月"]
 ].map(([unit, text, meaning]) => ({ id:`${unit}-vocab-${text.replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "")}`, unit, text, meaning }));
+
+// No verified Commons recording of these exact plurals yet. Use just the
+// relevant word from the existing course narration until one is available.
+window.ENGLISH_VOCABULARY_AUDIO_FALLBACKS = Object.fromEntries(
+  ["lanterns", "mooncakes", "riddles"].map(word => [
+    word, `./resources/curricula/shenzhen-hj-2025-grade-2-semester-1/audio/word-fragments/${word}-v1.m4a`
+  ])
+);

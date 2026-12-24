@@ -40,7 +40,7 @@ for(const course of selected) {
 }
 
 const commonAssets=["./","./index.html","./style.css","./main.js","./sw.js","./manifest.webmanifest"];
-const recordingRegistry = join(root,"resources/shared/audio/words/en-au/commander-keane/recordings.js");
+const recordingRegistry = join(root,"resources/shared/audio/words/recordings.js");
 for(const course of selected) {
   const recordingContext = {window:{}};
   for (const dir of ["units", "practice/vocabulary"]) {
@@ -51,7 +51,14 @@ for(const course of selected) {
   runInNewContext(readFileSync(recordingRegistry,"utf8"), recordingContext);
   const usedRecordings = new Set();
   for (const data of Object.values(recordingContext.window)) {
-    const items = Array.isArray(data) ? data : [...(data.words || []), ...(data.sentences || [])];
+    const words = Array.isArray(data) ? data : data.words || [];
+    for (const item of words) {
+      for (const path of recordingContext.window.recordedEnglishPaths(item.text, item.id, true) || []) {
+        if (!existsSync(join(root, path))) throw new Error(`Missing vocabulary recording: ${path}`);
+        usedRecordings.add(join(root, path));
+      }
+    }
+    const items = [...words, ...(data.sentences || [])];
     for (const item of items) {
       for (const path of recordingContext.window.recordedEnglishPaths(item.text, item.id) || []) {
         usedRecordings.add(join(root, path));
@@ -91,7 +98,7 @@ for(const course of selected) {
   }
   for(const directory of [course.contentRoot,audio,pages,brandRoot,join(root,"resources","shared","audio")]) for(const file of walk(directory)) {
     if (replacedClips.has(file)) continue;
-    if (dirname(file) === dirname(recordingRegistry) && file.endsWith(".m4a") && !usedRecordings.has(file)) continue;
+    if (file.startsWith(dirname(recordingRegistry) + "/") && !usedRecordings.has(file) && file !== recordingRegistry) continue;
     if(file.startsWith(audio+"/")&&file.includes("/slow/")) continue;
     if(file.endsWith(".png")&&file.startsWith(pages)) continue;
     if(/\.(?:js|webp|m4a|png|svg)$/i.test(file)) assets.push(include(file));
