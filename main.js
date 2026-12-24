@@ -223,6 +223,7 @@ function stopSpelling() {
   const button=vocabStudy.querySelector('[data-study="spell"],[data-memory-spell]'); if(button)button.setAttribute('aria-pressed','false');
 }
 function playSpelling(item,button) {
+  clearTimeout(state.practiceAutoTimer); state.practiceAutoTimer=null;
   stopAudio(); const token=spellingToken, letters=[...vocabStudy.querySelectorAll('.spelling-letter')]; let index=0;
   button.setAttribute('aria-pressed','true');
   const next=()=>{
@@ -248,7 +249,24 @@ function renderStudyCard({trackView=true}={}) {
   vocabStudy.querySelector('[data-study="spell"]').addEventListener('click',(event)=>playSpelling(item,event.currentTarget));
   vocabStudy.querySelector('[data-memory-start]').addEventListener('click',()=>startMemorySession(items));
   if(trackView&&learningState.view==="vocabulary"&&learningState.vocabView==="study") recordStudy(item);
-  vocabStudy.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => { const action=button.dataset.study; if(action === "play") { recordStudy(item,true); play(item,button); } if(action === "previous") { learningState.studyIndex=(index-1+items.length)%items.length; renderStudyCard(); } if(action === "next") { learningState.studyIndex=(index+1)%items.length; renderStudyCard(); } }));
+  const playButton = vocabStudy.querySelector('[data-study="play"]');
+  playButton.addEventListener("click", () => { recordStudy(item,true); play(item,playButton); });
+  for (const direction of ["previous", "next"]) {
+    vocabStudy.querySelector(`[data-study="${direction}"]`).addEventListener("click", () => {
+      clearTimeout(state.practiceAutoTimer);
+      stopAudio();
+      const step = direction === "next" ? 1 : -1;
+      learningState.studyIndex = (index + step + items.length) % items.length;
+      renderStudyCard();
+      if (direction === "next") {
+        const nextPlay = vocabStudy.querySelector('[data-study="play"]');
+        state.practiceAutoTimer = setTimeout(() => {
+          state.practiceAutoTimer = null;
+          if (!document.hidden && nextPlay.getClientRects().length) nextPlay.click();
+        }, 200);
+      }
+    });
+  }
 }
 function recordMemoryResult(item, correct, assisted) {
   const word = recordWord(item);

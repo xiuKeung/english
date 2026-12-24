@@ -25,22 +25,30 @@
     "tin", "together", "toy", "toys", "trip", "uncle", "unit", "wet",
     "with", "yes", "young", "zoo"
   ]);
-  const recordings = new Map();
-  for (const term of australianTerms) recordings.set(term, australianRoot);
-  for (const term of americanTerms) recordings.set(term, "./resources/shared/audio/words/en-us/commons/");
-  for (const term of ["jigsaw", "puzzle", "solve"]) recordings.set(term, "./resources/shared/audio/words/en/commons/");
+  const recordings = new Map(Object.entries(window.ENGLISH_COURSE_WORD_AUDIO || {}));
+  function register(terms, root) {
+    for (const term of terms) recordings.set(term, root + term.replace(/ /g, "_") + "-v1.m4a");
+  }
+  register(australianTerms, australianRoot);
+  register(americanTerms, "./resources/shared/audio/words/en-us/commons/");
+  register(["jigsaw", "puzzle", "solve"], "./resources/shared/audio/words/en/commons/");
+  register(["lanterns", "riddles"], "./resources/shared/audio/words/en-us/librivox/");
   const longest = Math.max(...Array.from(recordings.keys(), term => term.split(" ").length));
-  const path = term => recordings.get(term) + term.replace(/ /g, "_") + "-v1.m4a";
+  const path = term => recordings.get(term);
 
   window.recordedEnglishPaths = (text, id, isVocabulary = false) => {
     if (!text) return null;
+    const video = window.ENGLISH_VIDEO_READINGS;
+    const original = video?.byId[id];
+    if (original) return [original];
+    const term = text.toLowerCase().trim();
+    if (!id?.includes("-sound-") && video?.terms[term]) return [video.terms[term]];
     if (isVocabulary && /^-(am|an)$/.test(text)) return [path(text === "-am" ? "rime-am" : "an")];
     if (id?.includes("-sound-")) return null;
     const phrase = text.toLowerCase().replace(/[’‘]/g, "'")
       .replace(/[.,!?:;…“”"()]/g, " ").trim().replace(/\s+/g, " ");
     if (isVocabulary && phrase.includes(" ")) {
-      const parts = phrase.split(" ").map(word => recordings.has(word)
-        ? path(word) : window.ENGLISH_VOCABULARY_AUDIO_FALLBACKS?.[word]);
+      const parts = phrase.split(" ").map(path);
       if (parts.every(Boolean)) return parts;
     }
     if (recordings.has(phrase)) return [path(phrase)];

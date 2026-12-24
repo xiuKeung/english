@@ -1,0 +1,4126 @@
+[
+  {
+    "unit": 1,
+    "video": "unit1-web.mp4",
+    "sha256": "6ee7adb63fc8d43e610f311926b3e60378eea7c9d10b9fc07b38066e7d8d16b1",
+    "clips": [
+      {
+        "pages": [
+          3,
+          54
+        ],
+        "text": "feel",
+        "start": 45.28,
+        "end": 46.32,
+        "ids": [
+          "u01-word-feel",
+          "unit-1-vocab-feel"
+        ],
+        "term": "feel"
+      },
+      {
+        "pages": [
+          3,
+          54
+        ],
+        "text": "see",
+        "start": 46.5,
+        "end": 47.44,
+        "ids": [
+          "u01-word-see",
+          "unit-1-vocab-see"
+        ],
+        "term": "see"
+      },
+      {
+        "pages": [
+          3,
+          54
+        ],
+        "text": "smell",
+        "start": 47.58,
+        "end": 48.5,
+        "ids": [
+          "u01-word-smell",
+          "unit-1-vocab-smell"
+        ],
+        "term": "smell"
+      },
+      {
+        "pages": [
+          3,
+          54
+        ],
+        "text": "hear",
+        "start": 48.69,
+        "end": 49.54,
+        "ids": [
+          "u01-word-hear",
+          "unit-1-vocab-hear"
+        ],
+        "term": "hear"
+      },
+      {
+        "pages": [
+          3,
+          54
+        ],
+        "text": "taste",
+        "start": 49.74,
+        "end": 50.79,
+        "ids": [
+          "u01-word-taste",
+          "unit-1-vocab-taste"
+        ],
+        "term": "taste"
+      },
+      {
+        "pages": [
+          4
+        ],
+        "text": "kitten",
+        "start": 146.67,
+        "end": 147.53,
+        "ids": [
+          "u01-word-kitten"
+        ],
+        "term": "kitten"
+      },
+      {
+        "pages": [
+          4
+        ],
+        "text": "rabbit",
+        "start": 15.72,
+        "end": 16.72,
+        "ids": [
+          "u01-word-rabbit"
+        ],
+        "term": "rabbit"
+      },
+      {
+        "pages": [
+          4
+        ],
+        "text": "flowers",
+        "start": 153.04,
+        "end": 154.42,
+        "ids": [
+          "u01-word-flowers"
+        ],
+        "term": "flowers"
+      },
+      {
+        "pages": [
+          4
+        ],
+        "text": "egg",
+        "start": 165.91,
+        "end": 166.59,
+        "ids": [
+          "u01-word-egg"
+        ],
+        "term": "egg"
+      },
+      {
+        "pages": [
+          3
+        ],
+        "text": "I can see a cat.",
+        "start": 108.94,
+        "end": 111.56,
+        "ids": [
+          "u01-line-01"
+        ]
+      },
+      {
+        "pages": [],
+        "text": "I can hear a cat.",
+        "start": 112.32,
+        "end": 114.62,
+        "ids": [
+          "u01-line-02"
+        ]
+      },
+      {
+        "pages": [
+          4
+        ],
+        "text": "What can you see?",
+        "start": 140.63,
+        "end": 142.52,
+        "ids": [
+          "u01-line-03"
+        ]
+      },
+      {
+        "pages": [
+          4
+        ],
+        "text": "Listen!",
+        "start": 143.35,
+        "end": 144.42,
+        "ids": [
+          "u01-line-04"
+        ]
+      },
+      {
+        "pages": [
+          4
+        ],
+        "text": "You're right.",
+        "start": 149.78,
+        "end": 151.05,
+        "ids": [
+          "u01-line-05"
+        ]
+      },
+      {
+        "pages": [
+          5
+        ],
+        "text": "I can smell flowers.",
+        "start": 151.46,
+        "end": 154.43,
+        "ids": [
+          "u01-line-06"
+        ]
+      },
+      {
+        "pages": [
+          5
+        ],
+        "text": "Here!",
+        "start": 154.81,
+        "end": 155.48,
+        "ids": [
+          "u01-line-07"
+        ]
+      },
+      {
+        "pages": [
+          5
+        ],
+        "text": "Now feel this.",
+        "start": 156.0,
+        "end": 157.99,
+        "ids": [
+          "u01-line-08"
+        ]
+      },
+      {
+        "pages": [
+          5
+        ],
+        "text": "It's hard.",
+        "start": 158.82,
+        "end": 160.27,
+        "ids": [
+          "u01-line-09"
+        ]
+      },
+      {
+        "pages": [
+          5
+        ],
+        "text": "Is it a ball? No.",
+        "start": 161.02,
+        "end": 164.23,
+        "ids": [
+          "u01-line-10"
+        ]
+      },
+      {
+        "pages": [
+          5
+        ],
+        "text": "Is it an egg?",
+        "start": 164.76,
+        "end": 166.51,
+        "ids": [
+          "u01-line-11"
+        ]
+      },
+      {
+        "pages": [
+          5
+        ],
+        "text": "Right!",
+        "start": 167.02,
+        "end": 168.27,
+        "ids": [
+          "u01-line-12"
+        ]
+      },
+      {
+        "pages": [
+          5
+        ],
+        "text": "Feel this.",
+        "start": 169.04,
+        "end": 170.68,
+        "ids": [
+          "u01-line-13"
+        ]
+      },
+      {
+        "pages": [
+          5
+        ],
+        "text": "Oh, it's soft.",
+        "start": 171.29,
+        "end": 173.9,
+        "ids": [
+          "u01-line-14"
+        ]
+      },
+      {
+        "pages": [
+          5
+        ],
+        "text": "Wow! It's a big bird!",
+        "start": 174.59,
+        "end": 177.75,
+        "ids": [
+          "u01-line-15"
+        ]
+      },
+      {
+        "pages": [
+          4
+        ],
+        "text": "I can hear a kitten.",
+        "start": 145.26,
+        "end": 147.61,
+        "ids": [
+          "u01-line-16"
+        ]
+      },
+      {
+        "pages": [
+          6,
+          7
+        ],
+        "text": "What can you ...?",
+        "start": 194.33,
+        "end": 198.38,
+        "ids": [
+          "u01-line-17"
+        ]
+      },
+      {
+        "pages": [
+          6
+        ],
+        "text": "I can ...",
+        "start": 198.93,
+        "end": 202.35,
+        "ids": [
+          "u01-line-18"
+        ]
+      },
+      {
+        "pages": [
+          7
+        ],
+        "text": "It's / They're ...",
+        "start": 202.66,
+        "end": 208.69,
+        "ids": [
+          "u01-line-19"
+        ]
+      },
+      {
+        "pages": [
+          8
+        ],
+        "text": "The blind men and the elephant",
+        "start": 215.65,
+        "end": 218.29,
+        "ids": [
+          "u01-line-20"
+        ]
+      },
+      {
+        "pages": [
+          8
+        ],
+        "text": "Come and feel my elephant.",
+        "start": 224.33,
+        "end": 227.18,
+        "ids": [
+          "u01-line-21"
+        ]
+      },
+      {
+        "pages": [
+          8
+        ],
+        "text": "Four blind men sit under a tree.",
+        "start": 218.93,
+        "end": 223.47,
+        "ids": [
+          "u01-line-22"
+        ]
+      },
+      {
+        "pages": [
+          8
+        ],
+        "text": "No. It's soft.",
+        "start": 230.45,
+        "end": 232.35,
+        "ids": [
+          "u01-line-23"
+        ]
+      },
+      {
+        "pages": [
+          8
+        ],
+        "text": "It's thin.",
+        "start": 232.9,
+        "end": 234.29,
+        "ids": [
+          "u01-line-24"
+        ]
+      },
+      {
+        "pages": [
+          8
+        ],
+        "text": "The elephant is hard.",
+        "start": 227.7,
+        "end": 229.59,
+        "ids": [
+          "u01-line-25"
+        ]
+      },
+      {
+        "pages": [
+          8
+        ],
+        "text": "No. It's thick.",
+        "start": 234.5,
+        "end": 236.49,
+        "ids": [
+          "u01-line-26"
+        ]
+      },
+      {
+        "pages": [
+          8
+        ],
+        "text": "It's ...",
+        "start": 237.34,
+        "end": 239.82,
+        "ids": [
+          "u01-line-27"
+        ]
+      },
+      {
+        "pages": [
+          9
+        ],
+        "text": "I have a little cat.",
+        "start": 251.29,
+        "end": 253.77,
+        "ids": [
+          "u01-line-28"
+        ]
+      },
+      {
+        "pages": [
+          9
+        ],
+        "text": "It's cute and fat.",
+        "start": 253.86,
+        "end": 256.06,
+        "ids": [
+          "u01-line-29"
+        ]
+      },
+      {
+        "pages": [
+          9
+        ],
+        "text": "Where is my cat?",
+        "start": 256.17,
+        "end": 258.63,
+        "ids": [
+          "u01-line-30"
+        ]
+      },
+      {
+        "pages": [
+          9
+        ],
+        "text": "Oh! It's under my hat.",
+        "start": 258.73,
+        "end": 262.35,
+        "ids": [
+          "u01-line-31"
+        ]
+      },
+      {
+        "pages": [
+          9
+        ],
+        "text": "A man wears a cap.",
+        "start": 265.77,
+        "end": 268.54,
+        "ids": [
+          "u01-line-32"
+        ]
+      },
+      {
+        "pages": [
+          9
+        ],
+        "text": "He has a map.",
+        "start": 268.63,
+        "end": 271.1,
+        "ids": [
+          "u01-line-33"
+        ]
+      },
+      {
+        "pages": [
+          9
+        ],
+        "text": "He takes a nap.",
+        "start": 271.18,
+        "end": 273.65,
+        "ids": [
+          "u01-line-34"
+        ]
+      },
+      {
+        "pages": [
+          9
+        ],
+        "text": "Where is his map?",
+        "start": 273.74,
+        "end": 276.36,
+        "ids": [
+          "u01-line-35"
+        ]
+      },
+      {
+        "pages": [
+          9
+        ],
+        "text": "at",
+        "start": 248.96,
+        "end": 249.67,
+        "ids": [
+          "u01-sound-at"
+        ]
+      },
+      {
+        "pages": [
+          9
+        ],
+        "text": "ap",
+        "start": 263.03,
+        "end": 263.76,
+        "ids": [
+          "u01-sound-ap"
+        ]
+      },
+      {
+        "pages": [
+          3
+        ],
+        "text": "Listen. Then point and say.",
+        "start": 8.6,
+        "end": 11.9,
+        "ids": [
+          "u01-inst-01"
+        ]
+      },
+      {
+        "pages": [
+          3
+        ],
+        "text": "Listen and chant.",
+        "start": 52.72,
+        "end": 54.56,
+        "ids": [
+          "u01-inst-02"
+        ]
+      },
+      {
+        "pages": [
+          7
+        ],
+        "text": "Colour the picture. Ask and answer.",
+        "start": 189.86,
+        "end": 193.83,
+        "ids": [
+          "u01-inst-09"
+        ]
+      },
+      {
+        "pages": [
+          7
+        ],
+        "text": "Think: What can you see in the park?",
+        "start": 209.41,
+        "end": 213.4,
+        "ids": [
+          "u01-inst-10"
+        ]
+      },
+      {
+        "pages": [
+          8
+        ],
+        "text": "Think: What can you learn from this story?",
+        "start": 240.77,
+        "end": 246.25,
+        "ids": [
+          "u01-inst-11"
+        ]
+      },
+      {
+        "pages": [
+          9
+        ],
+        "text": "Sounds",
+        "start": 247.08,
+        "end": 248.18,
+        "ids": [
+          "u01-inst-13"
+        ]
+      },
+      {
+        "pages": [
+          5
+        ],
+        "text": "What can Daisy see, or hear, or smell, or feel in the story?",
+        "start": 178.51,
+        "end": 187.37,
+        "ids": [
+          "u01-inst-14"
+        ]
+      }
+    ]
+  },
+  {
+    "unit": 2,
+    "video": "unit2-web.mp4",
+    "sha256": "c233f70dc034c62437500d4b7d4fa5c4f6f62ce76b3eafa7a09664f017216a47",
+    "clips": [
+      {
+        "pages": [
+          11,
+          54
+        ],
+        "text": "cute",
+        "start": 532.12,
+        "end": 533.02,
+        "ids": [
+          "u02-word-cute",
+          "unit-2-vocab-cute"
+        ],
+        "term": "cute"
+      },
+      {
+        "pages": [
+          11,
+          54
+        ],
+        "text": "young",
+        "start": 528.1,
+        "end": 528.94,
+        "ids": [
+          "u02-word-young",
+          "unit-2-vocab-young"
+        ],
+        "term": "young"
+      },
+      {
+        "pages": [
+          11,
+          54
+        ],
+        "text": "old",
+        "start": 523.88,
+        "end": 524.7,
+        "ids": [
+          "u02-word-old",
+          "unit-2-vocab-old"
+        ],
+        "term": "old"
+      },
+      {
+        "pages": [
+          11,
+          54
+        ],
+        "text": "aunt",
+        "start": 62.03,
+        "end": 62.89,
+        "ids": [
+          "u02-word-aunt",
+          "unit-2-vocab-aunt"
+        ],
+        "term": "aunt"
+      },
+      {
+        "pages": [
+          11,
+          54
+        ],
+        "text": "uncle",
+        "start": 177.77,
+        "end": 178.83,
+        "ids": [
+          "u02-word-uncle",
+          "unit-2-vocab-uncle"
+        ],
+        "term": "uncle"
+      },
+      {
+        "pages": [
+          11,
+          54
+        ],
+        "text": "cousin",
+        "start": 64.57,
+        "end": 65.51,
+        "ids": [
+          "u02-word-cousin",
+          "unit-2-vocab-cousin"
+        ],
+        "term": "cousin"
+      },
+      {
+        "pages": [
+          12
+        ],
+        "text": "party",
+        "start": 215.02,
+        "end": 215.88,
+        "ids": [
+          "u02-word-party"
+        ],
+        "term": "party"
+      },
+      {
+        "pages": [
+          12
+        ],
+        "text": "story",
+        "start": 208.15,
+        "end": 209.05,
+        "ids": [
+          "u02-word-story"
+        ],
+        "term": "story"
+      },
+      {
+        "pages": [
+          17
+        ],
+        "text": "-am",
+        "start": 399.4,
+        "end": 400.08,
+        "ids": [
+          "u02-sound-am"
+        ],
+        "term": "-am"
+      },
+      {
+        "pages": [
+          17
+        ],
+        "text": "-an",
+        "start": 449.78,
+        "end": 451.73,
+        "ids": [
+          "u02-sound-an"
+        ],
+        "term": "-an"
+      },
+      {
+        "pages": [
+          10
+        ],
+        "text": "What do you like about your family?",
+        "start": 1.46,
+        "end": 5.53,
+        "ids": [
+          "u02-title-00"
+        ]
+      },
+      {
+        "pages": [
+          11
+        ],
+        "text": "Listen. Then point and say.",
+        "start": 11.8,
+        "end": 14.91,
+        "ids": [
+          "u02-inst-01"
+        ]
+      },
+      {
+        "pages": [
+          11
+        ],
+        "text": "Listen and chant.",
+        "start": 71.05,
+        "end": 72.95,
+        "ids": [
+          "u02-inst-02"
+        ]
+      },
+      {
+        "pages": [
+          3,
+          11
+        ],
+        "text": "Look, point and say.",
+        "start": 123.53,
+        "end": 126.29,
+        "ids": [
+          "u02-inst-03",
+          "u01-inst-03"
+        ]
+      },
+      {
+        "pages": [
+          11
+        ],
+        "text": "This is ...",
+        "start": 51.56,
+        "end": 52.92,
+        "ids": [
+          "u02-line-01"
+        ]
+      },
+      {
+        "pages": [
+          11
+        ],
+        "text": "Mary's family",
+        "start": 127.55,
+        "end": 128.96,
+        "ids": [
+          "u02-title-01"
+        ]
+      },
+      {
+        "pages": [
+          11
+        ],
+        "text": "I'm Mary. This is (my) ... He / She is ...",
+        "start": 130.49,
+        "end": 147.97,
+        "ids": [
+          "u02-line-02"
+        ]
+      },
+      {
+        "pages": [
+          12
+        ],
+        "text": "Is she your sister?",
+        "start": 226.66,
+        "end": 228.76,
+        "ids": [
+          "u02-line-04"
+        ]
+      },
+      {
+        "pages": [
+          12
+        ],
+        "text": "He's my cousin, Henry.",
+        "start": 222.2,
+        "end": 224.59,
+        "ids": [
+          "u02-line-05"
+        ]
+      },
+      {
+        "pages": [
+          12
+        ],
+        "text": "Who is he?",
+        "start": 218.23,
+        "end": 219.99,
+        "ids": [
+          "u02-line-06"
+        ]
+      },
+      {
+        "pages": [
+          12
+        ],
+        "text": "No. She's Henry's sister, Ann.",
+        "start": 230.79,
+        "end": 234.6,
+        "ids": [
+          "u02-line-07"
+        ]
+      },
+      {
+        "pages": [
+          12
+        ],
+        "text": "At Uncle Bob's party",
+        "start": 213.66,
+        "end": 215.78,
+        "ids": [
+          "u02-title-02"
+        ]
+      },
+      {
+        "pages": [
+          13
+        ],
+        "text": "Is that your uncle?",
+        "start": 246.43,
+        "end": 248.18,
+        "ids": [
+          "u02-line-08"
+        ]
+      },
+      {
+        "pages": [
+          13
+        ],
+        "text": "Look here! Say \"Cheese!\"",
+        "start": 237.54,
+        "end": 240.37,
+        "ids": [
+          "u02-line-09"
+        ]
+      },
+      {
+        "pages": [
+          13
+        ],
+        "text": "Hi, children!",
+        "start": 252.95,
+        "end": 254.69,
+        "ids": [
+          "u02-line-10"
+        ]
+      },
+      {
+        "pages": [
+          13
+        ],
+        "text": "Where's Uncle Bob, Henry?",
+        "start": 263.9,
+        "end": 266.36,
+        "ids": [
+          "u02-line-11"
+        ]
+      },
+      {
+        "pages": [
+          13
+        ],
+        "text": "Hello, Uncle Bob.",
+        "start": 271.5,
+        "end": 273.24,
+        "ids": [
+          "u02-line-12"
+        ]
+      },
+      {
+        "pages": [
+          13
+        ],
+        "text": "Mum! Aunt Susan! You look great.",
+        "start": 256.35,
+        "end": 262.23,
+        "ids": [
+          "u02-line-13"
+        ]
+      },
+      {
+        "pages": [
+          13
+        ],
+        "text": "Let's look for him!",
+        "start": 268.07,
+        "end": 269.7,
+        "ids": [
+          "u02-line-14"
+        ]
+      },
+      {
+        "pages": [
+          13
+        ],
+        "text": "No.",
+        "start": 250.38,
+        "end": 251.27,
+        "ids": [
+          "u02-line-15"
+        ]
+      },
+      {
+        "pages": [
+          13
+        ],
+        "text": "This party is great!",
+        "start": 273.43,
+        "end": 276.0,
+        "ids": [
+          "u02-line-16"
+        ]
+      },
+      {
+        "pages": [
+          13
+        ],
+        "text": "Let's have fun.",
+        "start": 277.95,
+        "end": 279.65,
+        "ids": [
+          "u02-line-17"
+        ]
+      },
+      {
+        "pages": [
+          13
+        ],
+        "text": "Cheese!",
+        "start": 242.73,
+        "end": 244.36,
+        "ids": [
+          "u02-line-18"
+        ]
+      },
+      {
+        "pages": [
+          15
+        ],
+        "text": "Draw and colour. Ask and answer.",
+        "start": 292.47,
+        "end": 296.9,
+        "ids": [
+          "u02-inst-08"
+        ]
+      },
+      {
+        "pages": [
+          15
+        ],
+        "text": "Who is he / she?",
+        "start": 298.86,
+        "end": 301.39,
+        "ids": [
+          "u02-line-22"
+        ]
+      },
+      {
+        "pages": [
+          15
+        ],
+        "text": "Is he / she your grandpa / ...?",
+        "start": 316.01,
+        "end": 323.08,
+        "ids": [
+          "u02-line-23"
+        ]
+      },
+      {
+        "pages": [
+          15
+        ],
+        "text": "Yes / No. He's / She's my uncle / ...",
+        "start": 324.98,
+        "end": 336.02,
+        "ids": [
+          "u02-line-24"
+        ]
+      },
+      {
+        "pages": [
+          15
+        ],
+        "text": "Guess. He's / She's old / young / cute / ...",
+        "start": 303.48,
+        "end": 314.28,
+        "ids": [
+          "u02-line-25"
+        ]
+      },
+      {
+        "pages": [
+          16
+        ],
+        "text": "Grandma's bag",
+        "start": 346.5,
+        "end": 348.06,
+        "ids": [
+          "u02-title-04"
+        ]
+      },
+      {
+        "pages": [
+          16
+        ],
+        "text": "Ken the dog is naughty.",
+        "start": 350.97,
+        "end": 354.41,
+        "ids": [
+          "u02-line-26"
+        ]
+      },
+      {
+        "pages": [
+          16
+        ],
+        "text": "Mum throws a ball to Ken.",
+        "start": 364.37,
+        "end": 368.4,
+        "ids": [
+          "u02-line-27"
+        ]
+      },
+      {
+        "pages": [
+          16
+        ],
+        "text": "Dad runs after Ken.",
+        "start": 371.08,
+        "end": 374.1,
+        "ids": [
+          "u02-line-28"
+        ]
+      },
+      {
+        "pages": [
+          16
+        ],
+        "text": "Tom throws a bone to Ken.",
+        "start": 376.05,
+        "end": 380.21,
+        "ids": [
+          "u02-line-29"
+        ]
+      },
+      {
+        "pages": [
+          16
+        ],
+        "text": "Grandma's bag is in Ken's mouth!",
+        "start": 357.3,
+        "end": 361.94,
+        "ids": [
+          "u02-line-30"
+        ]
+      },
+      {
+        "pages": [
+          16
+        ],
+        "text": "Grandma has her bag now. Everyone is happy.",
+        "start": 381.93,
+        "end": 387.83,
+        "ids": [
+          "u02-line-31"
+        ]
+      },
+      {
+        "pages": [
+          17
+        ],
+        "text": "Sounds",
+        "start": 396.5,
+        "end": 397.65,
+        "ids": [
+          "u02-title-05"
+        ]
+      },
+      {
+        "pages": [
+          17
+        ],
+        "text": "Sam likes jam.",
+        "start": 405.24,
+        "end": 407.58,
+        "ids": [
+          "u02-line-32"
+        ]
+      },
+      {
+        "pages": [
+          17
+        ],
+        "text": "Sam likes ham.",
+        "start": 407.65,
+        "end": 409.98,
+        "ids": [
+          "u02-line-33"
+        ]
+      },
+      {
+        "pages": [
+          17
+        ],
+        "text": "Sam eats bread with jam and ham.",
+        "start": 410.04,
+        "end": 414.85,
+        "ids": [
+          "u02-line-34"
+        ]
+      },
+      {
+        "pages": [
+          17
+        ],
+        "text": "Dan turns on the fan.",
+        "start": 473.83,
+        "end": 476.75,
+        "ids": [
+          "u02-line-35"
+        ]
+      },
+      {
+        "pages": [
+          17
+        ],
+        "text": "He opens a can of ham.",
+        "start": 460.05,
+        "end": 464.45,
+        "ids": [
+          "u02-line-36"
+        ]
+      },
+      {
+        "pages": [
+          17
+        ],
+        "text": "He puts the ham in the pan.",
+        "start": 464.8,
+        "end": 469.28,
+        "ids": [
+          "u02-line-37"
+        ]
+      }
+    ]
+  },
+  {
+    "unit": 3,
+    "video": "unit3-web.mp4",
+    "sha256": "e0a77bc9941e35d8e5ae2ab97f6b75f8dad0b2a348145c36ffd56124c8eebee7",
+    "clips": [
+      {
+        "pages": [
+          18
+        ],
+        "text": "Unit three",
+        "start": 2.28,
+        "end": 4.15,
+        "ids": [
+          "u03-p17-02"
+        ]
+      },
+      {
+        "pages": [
+          18
+        ],
+        "text": "What is your favourite toy?",
+        "start": 4.32,
+        "end": 7.42,
+        "ids": [
+          "u03-p17-03"
+        ]
+      },
+      {
+        "pages": [
+          19
+        ],
+        "text": "It's / They're...",
+        "start": 156.48,
+        "end": 162.93,
+        "ids": [
+          "u03-p18-02"
+        ]
+      },
+      {
+        "pages": [
+          19
+        ],
+        "text": "Listen and chant. ^ e",
+        "start": 76.89,
+        "end": 78.95,
+        "ids": [
+          "u03-p18-03"
+        ]
+      },
+      {
+        "pages": [
+          19
+        ],
+        "text": "Listen, number and say. e 23, g",
+        "start": 109.49,
+        "end": 112.83,
+        "ids": [
+          "u03-p18-04"
+        ]
+      },
+      {
+        "pages": [
+          19
+        ],
+        "text": "Listen. Then point and say.",
+        "start": 12.66,
+        "end": 16.16,
+        "ids": [
+          "u03-p18-05"
+        ]
+      },
+      {
+        "pages": [
+          19
+        ],
+        "text": "Ready? Go!",
+        "start": 7.71,
+        "end": 9.48,
+        "ids": [
+          "u03-p18-06"
+        ]
+      },
+      {
+        "pages": [
+          19,
+          54
+        ],
+        "text": "ball",
+        "start": 65.99,
+        "end": 66.84,
+        "ids": [
+          "u03-p18-07",
+          "unit-3-vocab-ball"
+        ],
+        "term": "ball"
+      },
+      {
+        "pages": [
+          19,
+          54
+        ],
+        "text": "doll",
+        "start": 57.02,
+        "end": 57.82,
+        "ids": [
+          "u03-p18-08",
+          "unit-3-vocab-doll"
+        ],
+        "term": "doll"
+      },
+      {
+        "pages": [
+          19,
+          54
+        ],
+        "text": "jigsaw puzzle",
+        "start": 71.47,
+        "end": 73.49,
+        "ids": [
+          "u03-p18-09",
+          "unit-3-vocab-jigsaw-puzzle"
+        ],
+        "term": "jigsaw puzzle"
+      },
+      {
+        "pages": [
+          19,
+          54
+        ],
+        "text": "robot",
+        "start": 68.65,
+        "end": 69.81,
+        "ids": [
+          "u03-p18-10",
+          "unit-3-vocab-robot"
+        ],
+        "term": "robot"
+      },
+      {
+        "pages": [
+          19,
+          54
+        ],
+        "text": "toy bear",
+        "start": 62.78,
+        "end": 64.34,
+        "ids": [
+          "u03-p18-11",
+          "unit-3-vocab-toy-bear"
+        ],
+        "term": "toy bear"
+      },
+      {
+        "pages": [
+          19,
+          54
+        ],
+        "text": "toy plane",
+        "start": 59.49,
+        "end": 61.11,
+        "ids": [
+          "u03-p18-12",
+          "unit-3-vocab-toy-plane"
+        ],
+        "term": "toy plane"
+      },
+      {
+        "pages": [
+          20
+        ],
+        "text": "Don't worry.",
+        "start": 195.67,
+        "end": 197.27,
+        "ids": [
+          "u03-p19-02"
+        ]
+      },
+      {
+        "pages": [
+          20
+        ],
+        "text": "I can't find my toy.",
+        "start": 186.26,
+        "end": 188.6,
+        "ids": [
+          "u03-p19-05"
+        ]
+      },
+      {
+        "pages": [
+          20
+        ],
+        "text": "It's blue.",
+        "start": 205.74,
+        "end": 207.04,
+        "ids": [
+          "u03-p19-06"
+        ]
+      },
+      {
+        "pages": [
+          20
+        ],
+        "text": "It's blue. It has no ears. It has two eyes.",
+        "start": 188.63,
+        "end": 193.39,
+        "ids": [
+          "u03-p19-07",
+          "u03-p19-14"
+        ]
+      },
+      {
+        "pages": [
+          20
+        ],
+        "text": "Story",
+        "start": 175.59,
+        "end": 176.49,
+        "ids": [
+          "u03-p19-09",
+          "u03-p19-15"
+        ]
+      },
+      {
+        "pages": [
+          20
+        ],
+        "text": "The lost toy",
+        "start": 181.88,
+        "end": 183.37,
+        "ids": [
+          "u03-p19-10"
+        ]
+      },
+      {
+        "pages": [
+          20
+        ],
+        "text": "We can help.",
+        "start": 197.3,
+        "end": 198.99,
+        "ids": [
+          "u03-p19-11"
+        ]
+      },
+      {
+        "pages": [
+          20
+        ],
+        "text": "What colour is Bill's toy?",
+        "start": 200.97,
+        "end": 203.69,
+        "ids": [
+          "u03-p19-12"
+        ]
+      },
+      {
+        "pages": [
+          21
+        ],
+        "text": "Look! This is Bill's toy!",
+        "start": 232.45,
+        "end": 235.6,
+        "ids": [
+          "u03-p20-02",
+          "u03-p20-07"
+        ]
+      },
+      {
+        "pages": [
+          21
+        ],
+        "text": "Here's your toy, Bill.",
+        "start": 242.92,
+        "end": 245.07,
+        "ids": [
+          "u03-p20-03"
+        ]
+      },
+      {
+        "pages": [
+          21
+        ],
+        "text": "It has three eyes!",
+        "start": 226.49,
+        "end": 228.65,
+        "ids": [
+          "u03-p20-04"
+        ]
+      },
+      {
+        "pages": [
+          21,
+          22
+        ],
+        "text": "It has two ears!",
+        "start": 215.03,
+        "end": 217.2,
+        "ids": [
+          "u03-p20-05",
+          "u03-p21-06"
+        ]
+      },
+      {
+        "pages": [
+          21,
+          22
+        ],
+        "text": "Look! A blue toy.",
+        "start": 221.29,
+        "end": 223.78,
+        "ids": [
+          "u03-p20-06",
+          "u03-p21-07"
+        ]
+      },
+      {
+        "pages": [
+          21
+        ],
+        "text": "Not that toy.",
+        "start": 217.33,
+        "end": 219.02,
+        "ids": [
+          "u03-p20-08"
+        ]
+      },
+      {
+        "pages": [
+          21
+        ],
+        "text": "Not that toy.",
+        "start": 228.66,
+        "end": 230.36,
+        "ids": [
+          "u03-p20-09"
+        ]
+      },
+      {
+        "pages": [
+          21
+        ],
+        "text": "Oh! It's a spider!",
+        "start": 237.82,
+        "end": 240.71,
+        "ids": [
+          "u03-p20-10"
+        ]
+      },
+      {
+        "pages": [
+          21
+        ],
+        "text": "Thank you!",
+        "start": 247.58,
+        "end": 249.06,
+        "ids": [
+          "u03-p20-11"
+        ]
+      },
+      {
+        "pages": [
+          21
+        ],
+        "text": "That toy is blue!",
+        "start": 210.39,
+        "end": 212.71,
+        "ids": [
+          "u03-p20-12"
+        ]
+      },
+      {
+        "pages": [
+          21
+        ],
+        "text": "What is Bill's favourite toy?",
+        "start": 251.77,
+        "end": 254.93,
+        "ids": [
+          "u03-p20-13"
+        ]
+      },
+      {
+        "pages": [
+          22,
+          23
+        ],
+        "text": "It has ...",
+        "start": 269.82,
+        "end": 272.78,
+        "ids": [
+          "u03-p21-05",
+          "u03-p22-03"
+        ]
+      },
+      {
+        "pages": [
+          22
+        ],
+        "text": "This is Bill's toy.",
+        "start": 233.46,
+        "end": 235.6,
+        "ids": [
+          "u03-p21-09"
+        ]
+      },
+      {
+        "pages": [
+          23
+        ],
+        "text": "Communicate :::::",
+        "start": 255.83,
+        "end": 257.16,
+        "ids": [
+          "u03-p22-02"
+        ]
+      },
+      {
+        "pages": [
+          23
+        ],
+        "text": "It has two eyes ...",
+        "start": 262.82,
+        "end": 267.4,
+        "ids": [
+          "u03-p22-04"
+        ]
+      },
+      {
+        "pages": [
+          23
+        ],
+        "text": "Make and say.",
+        "start": 259.03,
+        "end": 260.84,
+        "ids": [
+          "u03-p22-05"
+        ]
+      },
+      {
+        "pages": [
+          23
+        ],
+        "text": "O'Think What does your favourite toy look like? !",
+        "start": 275.05,
+        "end": 280.04,
+        "ids": [
+          "u03-p22-06"
+        ]
+      },
+      {
+        "pages": [
+          24
+        ],
+        "text": "Think. What toy do you like?",
+        "start": 311.74,
+        "end": 315.2,
+        "ids": [
+          "u03-p23-03"
+        ]
+      },
+      {
+        "pages": [
+          24
+        ],
+        "text": "Children like toys.",
+        "start": 287.95,
+        "end": 290.6,
+        "ids": [
+          "u03-p23-04"
+        ]
+      },
+      {
+        "pages": [
+          24
+        ],
+        "text": "Different toys",
+        "start": 284.1,
+        "end": 285.63,
+        "ids": [
+          "u03-p23-05"
+        ]
+      },
+      {
+        "pages": [
+          24
+        ],
+        "text": "Extend 0 :",
+        "start": 280.66,
+        "end": 281.74,
+        "ids": [
+          "u03-p23-06"
+        ]
+      },
+      {
+        "pages": [
+          24
+        ],
+        "text": "I can fly my kite in the park.",
+        "start": 297.81,
+        "end": 301.5,
+        "ids": [
+          "u03-p23-07"
+        ]
+      },
+      {
+        "pages": [
+          24
+        ],
+        "text": "I like kites. This is my kite.",
+        "start": 292.86,
+        "end": 297.36,
+        "ids": [
+          "u03-p23-08"
+        ]
+      },
+      {
+        "pages": [
+          24
+        ],
+        "text": "I like toy bears. This is my favourite toy bear.",
+        "start": 304.15,
+        "end": 309.17,
+        "ids": [
+          "u03-p23-09",
+          "u03-p23-11"
+        ]
+      },
+      {
+        "pages": [
+          25
+        ],
+        "text": "It's raining! It's raining!",
+        "start": 353.14,
+        "end": 357.69,
+        "ids": [
+          "u03-p24-02"
+        ]
+      },
+      {
+        "pages": [
+          25
+        ],
+        "text": "-ed",
+        "start": 319.47,
+        "end": 320.23,
+        "ids": [
+          "u03-p24-03"
+        ]
+      },
+      {
+        "pages": [
+          25
+        ],
+        "text": "-et",
+        "start": 339.62,
+        "end": 340.32,
+        "ids": [
+          "u03-p24-04"
+        ]
+      },
+      {
+        "pages": [
+          25
+        ],
+        "text": "Lucy and her pet get wet.",
+        "start": 357.86,
+        "end": 362.39,
+        "ids": [
+          "u03-p24-05"
+        ]
+      },
+      {
+        "pages": [
+          25
+        ],
+        "text": "Lucy is with her pet.",
+        "start": 343.36,
+        "end": 347.97,
+        "ids": [
+          "u03-p24-06"
+        ]
+      },
+      {
+        "pages": [
+          25
+        ],
+        "text": "Mum pats his bed.",
+        "start": 334.29,
+        "end": 337.72,
+        "ids": [
+          "u03-p24-07"
+        ]
+      },
+      {
+        "pages": [
+          25
+        ],
+        "text": "She has a butterfly net.",
+        "start": 348.19,
+        "end": 352.65,
+        "ids": [
+          "u03-p24-08"
+        ]
+      },
+      {
+        "pages": [
+          25
+        ],
+        "text": "Soundsd:",
+        "start": 315.86,
+        "end": 316.92,
+        "ids": [
+          "u03-p24-09"
+        ]
+      },
+      {
+        "pages": [
+          25
+        ],
+        "text": "The sun is high and red.",
+        "start": 323.18,
+        "end": 326.83,
+        "ids": [
+          "u03-p24-10"
+        ]
+      },
+      {
+        "pages": [
+          25
+        ],
+        "text": "Time for school, Ted!",
+        "start": 330.41,
+        "end": 334.25,
+        "ids": [
+          "u03-p24-11"
+        ]
+      },
+      {
+        "pages": [
+          25
+        ],
+        "text": "Ted sleeps in his bed.",
+        "start": 326.96,
+        "end": 330.14,
+        "ids": [
+          "u03-p24-12"
+        ]
+      }
+    ]
+  },
+  {
+    "unit": 4,
+    "video": "unit4-web.mp4",
+    "sha256": "35f364170abf5b4e31c42214fb7db4f8dfbe47d25a04c786fb5d34240769cc32",
+    "clips": [
+      {
+        "pages": [
+          26
+        ],
+        "text": "Unit four",
+        "start": 0,
+        "end": 1.27,
+        "ids": [
+          "u04-p25-03"
+        ]
+      },
+      {
+        "pages": [
+          26
+        ],
+        "text": "What is around your home?",
+        "start": 2.14,
+        "end": 4.64,
+        "ids": [
+          "u04-p25-04"
+        ]
+      },
+      {
+        "pages": [
+          27
+        ],
+        "text": "Listen and chant. ^ e",
+        "start": 74.71,
+        "end": 76.79,
+        "ids": [
+          "u04-p26-02"
+        ]
+      },
+      {
+        "pages": [
+          27
+        ],
+        "text": "Listen. Then point and say. ^ 2e",
+        "start": 10.74,
+        "end": 14.25,
+        "ids": [
+          "u04-p26-03"
+        ]
+      },
+      {
+        "pages": [
+          27
+        ],
+        "text": "Look! This is a ...",
+        "start": 131.02,
+        "end": 135.76,
+        "ids": [
+          "u04-p26-04"
+        ]
+      },
+      {
+        "pages": [
+          27
+        ],
+        "text": "Look, choose and say. C",
+        "start": 126.65,
+        "end": 129.9,
+        "ids": [
+          "u04-p26-05"
+        ]
+      },
+      {
+        "pages": [
+          27
+        ],
+        "text": "Ready? Go! ::",
+        "start": 5.49,
+        "end": 7.18,
+        "ids": [
+          "u04-p26-06"
+        ]
+      },
+      {
+        "pages": [
+          27
+        ],
+        "text": "We can ..",
+        "start": 136.58,
+        "end": 139.6,
+        "ids": [
+          "u04-p26-07"
+        ]
+      },
+      {
+        "pages": [
+          27,
+          28,
+          29,
+          30,
+          54
+        ],
+        "text": "cinema",
+        "start": 60.92,
+        "end": 62.01,
+        "ids": [
+          "u04-p26-08",
+          "u04-p27-02",
+          "u04-p27-12",
+          "u04-p28-02",
+          "u04-p29-01",
+          "unit-4-vocab-cinema"
+        ],
+        "term": "cinema"
+      },
+      {
+        "pages": [
+          27,
+          28,
+          31,
+          54
+        ],
+        "text": "fruit shop",
+        "start": 57.6,
+        "end": 58.97,
+        "ids": [
+          "u04-p26-09",
+          "u04-p27-13",
+          "u04-p30-14",
+          "unit-4-vocab-fruit-shop"
+        ],
+        "term": "fruit shop"
+      },
+      {
+        "pages": [
+          27,
+          28,
+          31,
+          54
+        ],
+        "text": "park",
+        "start": 66.42,
+        "end": 67.34,
+        "ids": [
+          "u04-p26-10",
+          "u04-p27-16",
+          "u04-p30-15",
+          "unit-4-vocab-park"
+        ],
+        "term": "park"
+      },
+      {
+        "pages": [
+          27,
+          28,
+          31,
+          54
+        ],
+        "text": "pet shop",
+        "start": 53.99,
+        "end": 55.37,
+        "ids": [
+          "u04-p26-11",
+          "u04-p27-17",
+          "u04-p30-16",
+          "unit-4-vocab-pet-shop"
+        ],
+        "term": "pet shop"
+      },
+      {
+        "pages": [
+          27,
+          28,
+          31,
+          54
+        ],
+        "text": "toy shop",
+        "start": 69.06,
+        "end": 70.28,
+        "ids": [
+          "u04-p26-12",
+          "u04-p27-19",
+          "u04-p30-17",
+          "unit-4-vocab-toy-shop"
+        ],
+        "term": "toy shop"
+      },
+      {
+        "pages": [
+          27,
+          28,
+          29,
+          54
+        ],
+        "text": "zoo",
+        "start": 63.71,
+        "end": 64.69,
+        "ids": [
+          "u04-p26-13",
+          "u04-p27-11",
+          "u04-p28-11",
+          "unit-4-vocab-zoo"
+        ],
+        "term": "zoo"
+      },
+      {
+        "pages": [
+          28
+        ],
+        "text": "Around my new home",
+        "start": 185.6,
+        "end": 187.63,
+        "ids": [
+          "u04-p27-01",
+          "u04-p27-14"
+        ]
+      },
+      {
+        "pages": [
+          28
+        ],
+        "text": "Mum, listen!",
+        "start": 194.98,
+        "end": 196.84,
+        "ids": [
+          "u04-p27-05"
+        ]
+      },
+      {
+        "pages": [
+          28
+        ],
+        "text": "Nana's story",
+        "start": 182.53,
+        "end": 184.29,
+        "ids": [
+          "u04-p27-06"
+        ]
+      },
+      {
+        "pages": [
+          28
+        ],
+        "text": "Story",
+        "start": 179.82,
+        "end": 180.72,
+        "ids": [
+          "u04-p27-08",
+          "u04-p27-18"
+        ]
+      },
+      {
+        "pages": [
+          28
+        ],
+        "text": "We're near our new home.",
+        "start": 190.24,
+        "end": 193.11,
+        "ids": [
+          "u04-p27-09",
+          "u04-p27-15"
+        ]
+      },
+      {
+        "pages": [
+          29
+        ],
+        "text": "Here's a toy shop!",
+        "start": 222.85,
+        "end": 224.88,
+        "ids": [
+          "u04-p28-03"
+        ]
+      },
+      {
+        "pages": [
+          29
+        ],
+        "text": "I want a new doll.",
+        "start": 225.06,
+        "end": 227.33,
+        "ids": [
+          "u04-p28-04"
+        ]
+      },
+      {
+        "pages": [
+          29
+        ],
+        "text": "Let's buy some apples.",
+        "start": 207.96,
+        "end": 210.81,
+        "ids": [
+          "u04-p28-05"
+        ]
+      },
+      {
+        "pages": [
+          29
+        ],
+        "text": "Look! A zoo!",
+        "start": 200.23,
+        "end": 202.29,
+        "ids": [
+          "u04-p28-06"
+        ]
+      },
+      {
+        "pages": [
+          29
+        ],
+        "text": "That's a big shopping centre!",
+        "start": 217.93,
+        "end": 220.95,
+        "ids": [
+          "u04-p28-07"
+        ]
+      },
+      {
+        "pages": [
+          29
+        ],
+        "text": "That's a cinema.",
+        "start": 213.08,
+        "end": 215.07,
+        "ids": [
+          "u04-p28-08"
+        ]
+      },
+      {
+        "pages": [
+          29
+        ],
+        "text": "That's a fruit shop!",
+        "start": 204.03,
+        "end": 205.84,
+        "ids": [
+          "u04-p28-09"
+        ]
+      },
+      {
+        "pages": [
+          29,
+          30
+        ],
+        "text": "What is around Nana's new home?",
+        "start": 229.49,
+        "end": 233.06,
+        "ids": [
+          "u04-p28-10",
+          "u04-p29-05"
+        ]
+      },
+      {
+        "pages": [
+          30
+        ],
+        "text": "That's a .",
+        "start": 245.95,
+        "end": 247.25,
+        "ids": [
+          "u04-p29-04"
+        ]
+      },
+      {
+        "pages": [
+          31
+        ],
+        "text": "home",
+        "start": 186.99,
+        "end": 187.63,
+        "ids": [
+          "u04-p30-02"
+        ]
+      },
+      {
+        "pages": [
+          31
+        ],
+        "text": "Centre",
+        "start": 273.91,
+        "end": 274.67,
+        "ids": [
+          "u04-p30-03"
+        ]
+      },
+      {
+        "pages": [
+          31
+        ],
+        "text": "Communicate :",
+        "start": 235.04,
+        "end": 236.36,
+        "ids": [
+          "u04-p30-04"
+        ]
+      },
+      {
+        "pages": [
+          31
+        ],
+        "text": "Draw and say.",
+        "start": 238.28,
+        "end": 239.96,
+        "ids": [
+          "u04-p30-05"
+        ]
+      },
+      {
+        "pages": [
+          31
+        ],
+        "text": "O'Think What is around your friend's home?",
+        "start": 262.79,
+        "end": 267.42,
+        "ids": [
+          "u04-p30-06"
+        ]
+      },
+      {
+        "pages": [
+          31
+        ],
+        "text": "shopping centre",
+        "start": 273.03,
+        "end": 274.67,
+        "ids": [
+          "u04-p30-08"
+        ]
+      },
+      {
+        "pages": [
+          31
+        ],
+        "text": "That's a ... It's ...",
+        "start": 245.95,
+        "end": 252.06,
+        "ids": [
+          "u04-p30-10"
+        ]
+      },
+      {
+        "pages": [
+          31
+        ],
+        "text": "That's a pet shop.",
+        "start": 254.26,
+        "end": 256.13,
+        "ids": [
+          "u04-p30-11"
+        ]
+      },
+      {
+        "pages": [
+          31
+        ],
+        "text": "This is a ...",
+        "start": 242.13,
+        "end": 245.46,
+        "ids": [
+          "u04-p30-12"
+        ]
+      },
+      {
+        "pages": [
+          31
+        ],
+        "text": "This is a fruit shop.",
+        "start": 23.67,
+        "end": 27.3,
+        "ids": [
+          "u04-p30-13"
+        ]
+      },
+      {
+        "pages": [
+          32
+        ],
+        "text": "Think. What shops do you like in Happy Shopping Centre? Why?",
+        "start": 326.86,
+        "end": 335.36,
+        "ids": [
+          "u04-p31-02",
+          "u04-p31-09"
+        ]
+      },
+      {
+        "pages": [
+          32
+        ],
+        "text": "Extend",
+        "start": 268.46,
+        "end": 269.54,
+        "ids": [
+          "u04-p31-03"
+        ]
+      },
+      {
+        "pages": [
+          32
+        ],
+        "text": "I like this flower shop.",
+        "start": 287.42,
+        "end": 290.68,
+        "ids": [
+          "u04-p31-05"
+        ]
+      },
+      {
+        "pages": [
+          32
+        ],
+        "text": "I like this restaurant.",
+        "start": 297.48,
+        "end": 300.43,
+        "ids": [
+          "u04-p31-06"
+        ]
+      },
+      {
+        "pages": [
+          32
+        ],
+        "text": "I like this toy shop too.",
+        "start": 307.73,
+        "end": 311.48,
+        "ids": [
+          "u04-p31-07"
+        ]
+      },
+      {
+        "pages": [
+          32
+        ],
+        "text": "My favourite shopping centre",
+        "start": 271.57,
+        "end": 274.67,
+        "ids": [
+          "u04-p31-08"
+        ]
+      },
+      {
+        "pages": [
+          32
+        ],
+        "text": "The dolls are soft and the robots can walk.",
+        "start": 313.71,
+        "end": 319.16,
+        "ids": [
+          "u04-p31-10",
+          "u04-p31-18"
+        ]
+      },
+      {
+        "pages": [
+          32
+        ],
+        "text": "The flowers are beautiful.",
+        "start": 292.65,
+        "end": 295.61,
+        "ids": [
+          "u04-p31-11"
+        ]
+      },
+      {
+        "pages": [
+          32
+        ],
+        "text": "The food there is very nice.",
+        "start": 302.25,
+        "end": 305.69,
+        "ids": [
+          "u04-p31-12"
+        ]
+      },
+      {
+        "pages": [
+          32
+        ],
+        "text": "There are many shops in it.",
+        "start": 282.59,
+        "end": 285.62,
+        "ids": [
+          "u04-p31-13"
+        ]
+      },
+      {
+        "pages": [
+          32
+        ],
+        "text": "This is Happy Shopping Centre.",
+        "start": 276.68,
+        "end": 280.72,
+        "ids": [
+          "u04-p31-15"
+        ]
+      },
+      {
+        "pages": [
+          32
+        ],
+        "text": "What a wonderful shopping centre!",
+        "start": 321.5,
+        "end": 324.87,
+        "ids": [
+          "u04-p31-16",
+          "u04-p31-17"
+        ]
+      },
+      {
+        "pages": [
+          33
+        ],
+        "text": "Look! Look!",
+        "start": 354.1,
+        "end": 356.21,
+        "ids": [
+          "u04-p32-01"
+        ]
+      },
+      {
+        "pages": [
+          33
+        ],
+        "text": "Ben, look at the hen.",
+        "start": 345.92,
+        "end": 349.38,
+        "ids": [
+          "u04-p32-02"
+        ]
+      },
+      {
+        "pages": [
+          33
+        ],
+        "text": "I can see a hole!",
+        "start": 370.17,
+        "end": 372.35,
+        "ids": [
+          "u04-p32-04"
+        ]
+      },
+      {
+        "pages": [
+          33
+        ],
+        "text": "I can see a pig.",
+        "start": 365.65,
+        "end": 367.8,
+        "ids": [
+          "u04-p32-05"
+        ]
+      },
+      {
+        "pages": [
+          33
+        ],
+        "text": "It writes with a pen!",
+        "start": 349.63,
+        "end": 353.95,
+        "ids": [
+          "u04-p32-06"
+        ]
+      },
+      {
+        "pages": [
+          33
+        ],
+        "text": "-en",
+        "start": 341.03,
+        "end": 341.79,
+        "ids": [
+          "u04-p32-07"
+        ]
+      },
+      {
+        "pages": [
+          33
+        ],
+        "text": "Sounds :::::",
+        "start": 336.87,
+        "end": 337.94,
+        "ids": [
+          "u04-p32-08"
+        ]
+      },
+      {
+        "pages": [
+          33
+        ],
+        "text": "The hen can write \"ten\"",
+        "start": 356.21,
+        "end": 358.55,
+        "ids": [
+          "u04-p32-09"
+        ]
+      },
+      {
+        "pages": [
+          33
+        ],
+        "text": "The pig digs a big hole.",
+        "start": 372.38,
+        "end": 377.03,
+        "ids": [
+          "u04-p32-10"
+        ]
+      },
+      {
+        "pages": [
+          33
+        ],
+        "text": "The pig is very big.",
+        "start": 367.82,
+        "end": 370.15,
+        "ids": [
+          "u04-p32-11"
+        ]
+      }
+    ]
+  },
+  {
+    "unit": 5,
+    "video": "unit5-web.mp4",
+    "sha256": "98b0d2a78255172e6b4870a9d0b52c022b53063735c613b1f846e08f8f235155",
+    "clips": [
+      {
+        "pages": [
+          34
+        ],
+        "text": "Unit five",
+        "start": 0,
+        "end": 1.61,
+        "ids": [
+          "u05-p33-02"
+        ]
+      },
+      {
+        "pages": [
+          34
+        ],
+        "text": "What do you like about farms?",
+        "start": 2.42,
+        "end": 5.75,
+        "ids": [
+          "u05-p33-03",
+          "u05-p33-04"
+        ]
+      },
+      {
+        "pages": [
+          35
+        ],
+        "text": "Follow and say.",
+        "start": 111.98,
+        "end": 113.93,
+        "ids": [
+          "u05-p34-02"
+        ]
+      },
+      {
+        "pages": [
+          35
+        ],
+        "text": "I like ...",
+        "start": 115.25,
+        "end": 117.95,
+        "ids": [
+          "u05-p34-03"
+        ]
+      },
+      {
+        "pages": [
+          35
+        ],
+        "text": "Listen and chant. M ()",
+        "start": 73.75,
+        "end": 75.64,
+        "ids": [
+          "u05-p34-04"
+        ]
+      },
+      {
+        "pages": [
+          35
+        ],
+        "text": "Listen. Then point and say. nd",
+        "start": 11.59,
+        "end": 14.86,
+        "ids": [
+          "u05-p34-05"
+        ]
+      },
+      {
+        "pages": [
+          35
+        ],
+        "text": "Ready? Go!",
+        "start": 6.03,
+        "end": 7.71,
+        "ids": [
+          "u05-p34-06"
+        ]
+      },
+      {
+        "pages": [
+          35,
+          38
+        ],
+        "text": "They're ...",
+        "start": 119.21,
+        "end": 122.06,
+        "ids": [
+          "u05-p34-07",
+          "u05-p37-05"
+        ]
+      },
+      {
+        "pages": [
+          35,
+          54
+        ],
+        "text": "chick",
+        "start": 410.46,
+        "end": 411.29,
+        "ids": [
+          "u05-p34-08",
+          "unit-5-vocab-chick"
+        ],
+        "term": "chick"
+      },
+      {
+        "pages": [
+          35,
+          36,
+          54
+        ],
+        "text": "chicken",
+        "start": 66.51,
+        "end": 67.48,
+        "ids": [
+          "u05-p34-09",
+          "u05-p35-12",
+          "unit-5-vocab-chicken"
+        ],
+        "term": "chicken"
+      },
+      {
+        "pages": [
+          35,
+          36,
+          54
+        ],
+        "text": "duck",
+        "start": 406.41,
+        "end": 407.17,
+        "ids": [
+          "u05-p34-10",
+          "u05-p35-14",
+          "unit-5-vocab-duck"
+        ],
+        "term": "duck"
+      },
+      {
+        "pages": [
+          35,
+          54
+        ],
+        "text": "pig",
+        "start": 418.42,
+        "end": 419.1,
+        "ids": [
+          "u05-p34-11",
+          "unit-5-vocab-pig"
+        ],
+        "term": "pig"
+      },
+      {
+        "pages": [
+          35,
+          36,
+          54
+        ],
+        "text": "sheep",
+        "start": 57.85,
+        "end": 58.84,
+        "ids": [
+          "u05-p34-12",
+          "u05-p35-18",
+          "unit-5-vocab-sheep"
+        ],
+        "term": "sheep"
+      },
+      {
+        "pages": [
+          36
+        ],
+        "text": "Don't touch it.",
+        "start": 163.08,
+        "end": 164.63,
+        "ids": [
+          "u05-p35-01"
+        ]
+      },
+      {
+        "pages": [
+          36
+        ],
+        "text": "Let's find black and white animals.",
+        "start": 153.42,
+        "end": 156.97,
+        "ids": [
+          "u05-p35-04",
+          "u05-p35-20"
+        ]
+      },
+      {
+        "pages": [
+          36
+        ],
+        "text": "Look at the butterfly.",
+        "start": 159.06,
+        "end": 161.14,
+        "ids": [
+          "u05-p35-05"
+        ]
+      },
+      {
+        "pages": [
+          36
+        ],
+        "text": "On the farm",
+        "start": 148.88,
+        "end": 150.22,
+        "ids": [
+          "u05-p35-06"
+        ]
+      },
+      {
+        "pages": [
+          36
+        ],
+        "text": "Penny's story",
+        "start": 146.52,
+        "end": 148.08,
+        "ids": [
+          "u05-p35-07"
+        ]
+      },
+      {
+        "pages": [
+          36
+        ],
+        "text": "Story",
+        "start": 143.24,
+        "end": 144.13,
+        "ids": [
+          "u05-p35-09",
+          "u05-p35-19"
+        ]
+      },
+      {
+        "pages": [
+          36
+        ],
+        "text": "butterfly",
+        "start": 160.01,
+        "end": 161.15,
+        "ids": [
+          "u05-p35-11"
+        ],
+        "term": "butterfly"
+      },
+      {
+        "pages": [
+          4,
+          36
+        ],
+        "text": "puppy",
+        "start": 177.63,
+        "end": 178.37,
+        "ids": [
+          "u05-p35-16",
+          "u01-word-puppy"
+        ],
+        "term": "puppy"
+      },
+      {
+        "pages": [
+          37
+        ],
+        "text": "Here are some chickens.",
+        "start": 167.54,
+        "end": 169.55,
+        "ids": [
+          "u05-p36-02"
+        ]
+      },
+      {
+        "pages": [
+          37
+        ],
+        "text": "I don't like goats.",
+        "start": 193.84,
+        "end": 196.34,
+        "ids": [
+          "u05-p36-03"
+        ]
+      },
+      {
+        "pages": [
+          37
+        ],
+        "text": "It's brown. It's cute.",
+        "start": 180.66,
+        "end": 183.57,
+        "ids": [
+          "u05-p36-04"
+        ]
+      },
+      {
+        "pages": [
+          37
+        ],
+        "text": "Let's give it some water.",
+        "start": 185.59,
+        "end": 187.98,
+        "ids": [
+          "u05-p36-05",
+          "u05-p36-13"
+        ]
+      },
+      {
+        "pages": [
+          37
+        ],
+        "text": "Look! Cows!",
+        "start": 198.14,
+        "end": 200.11,
+        "ids": [
+          "u05-p36-06"
+        ]
+      },
+      {
+        "pages": [
+          37
+        ],
+        "text": "Look! Here's a puppy.",
+        "start": 175.44,
+        "end": 178.45,
+        "ids": [
+          "u05-p36-07"
+        ]
+      },
+      {
+        "pages": [
+          37
+        ],
+        "text": "These are white goats.",
+        "start": 189.82,
+        "end": 192.22,
+        "ids": [
+          "u05-p36-08"
+        ]
+      },
+      {
+        "pages": [
+          37
+        ],
+        "text": "They're black and white!",
+        "start": 201.76,
+        "end": 204.52,
+        "ids": [
+          "u05-p36-09"
+        ]
+      },
+      {
+        "pages": [
+          37
+        ],
+        "text": "They're red and brown.",
+        "start": 171.37,
+        "end": 173.54,
+        "ids": [
+          "u05-p36-10"
+        ]
+      },
+      {
+        "pages": [
+          37
+        ],
+        "text": "Which animal do you like on this farm? Why?",
+        "start": 209.01,
+        "end": 214.19,
+        "ids": [
+          "u05-p36-11"
+        ]
+      },
+      {
+        "pages": [
+          37
+        ],
+        "text": "Yes.",
+        "start": 206.26,
+        "end": 207.21,
+        "ids": [
+          "u05-p36-12"
+        ]
+      },
+      {
+        "pages": [
+          39
+        ],
+        "text": "'Think What do the animals look like?",
+        "start": 230.38,
+        "end": 234.5,
+        "ids": [
+          "u05-p38-01"
+        ]
+      },
+      {
+        "pages": [
+          39
+        ],
+        "text": "Communicate ::",
+        "start": 214.39,
+        "end": 215.72,
+        "ids": [
+          "u05-p38-02"
+        ]
+      },
+      {
+        "pages": [
+          39
+        ],
+        "text": "Play a game.",
+        "start": 217.99,
+        "end": 219.54,
+        "ids": [
+          "u05-p38-05"
+        ]
+      },
+      {
+        "pages": [
+          39
+        ],
+        "text": "They're brown, grey and black.",
+        "start": 224.96,
+        "end": 228.35,
+        "ids": [
+          "u05-p38-07",
+          "u05-p38-10"
+        ]
+      },
+      {
+        "pages": [
+          39
+        ],
+        "text": "They're donkeys.",
+        "start": 221.42,
+        "end": 223.27,
+        "ids": [
+          "u05-p38-08"
+        ]
+      },
+      {
+        "pages": [
+          40
+        ],
+        "text": "CThink What animals can you see on a farm?",
+        "start": 271.16,
+        "end": 276.83,
+        "ids": [
+          "u05-p39-05"
+        ]
+      },
+      {
+        "pages": [
+          40
+        ],
+        "text": "Extend & 88:::",
+        "start": 234.96,
+        "end": 236.05,
+        "ids": [
+          "u05-p39-07"
+        ]
+      },
+      {
+        "pages": [
+          40
+        ],
+        "text": "Old MacDonald has a farm",
+        "start": 238.02,
+        "end": 240.77,
+        "ids": [
+          "u05-p39-12",
+          "u05-p39-13",
+          "u05-p39-14",
+          "u05-p39-17"
+        ]
+      },
+      {
+        "pages": [
+          40
+        ],
+        "text": "On his farm he has five ducks,",
+        "start": 247.31,
+        "end": 250.14,
+        "ids": [
+          "u05-p39-16"
+        ]
+      },
+      {
+        "pages": [
+          41
+        ],
+        "text": "-in",
+        "start": 278.6,
+        "end": 279.33,
+        "ids": [
+          "u05-p40-02"
+        ]
+      },
+      {
+        "pages": [
+          41
+        ],
+        "text": "We are on a ship, a big, big ship.",
+        "start": 336.51,
+        "end": 341.35,
+        "ids": [
+          "u05-p40-03",
+          "u05-p40-08"
+        ]
+      },
+      {
+        "pages": [
+          41
+        ],
+        "text": "He puts the tin in the bin.",
+        "start": 290.46,
+        "end": 295.0,
+        "ids": [
+          "u05-p40-04"
+        ]
+      },
+      {
+        "pages": [
+          41
+        ],
+        "text": "Martin sees a bin.",
+        "start": 287.87,
+        "end": 290.33,
+        "ids": [
+          "u05-p40-05"
+        ]
+      },
+      {
+        "pages": [
+          41
+        ],
+        "text": "Martin sees a tin.",
+        "start": 284.97,
+        "end": 287.82,
+        "ids": [
+          "u05-p40-06"
+        ]
+      },
+      {
+        "pages": [
+          41
+        ],
+        "text": "Sounds ^",
+        "start": 277.1,
+        "end": 278.1,
+        "ids": [
+          "u05-p40-07"
+        ]
+      },
+      {
+        "pages": [
+          41
+        ],
+        "text": "We eat fish and chips",
+        "start": 341.37,
+        "end": 346.06,
+        "ids": [
+          "u05-p40-09"
+        ]
+      },
+      {
+        "pages": [
+          41
+        ],
+        "text": "We have a good trip",
+        "start": 346.12,
+        "end": 350.88,
+        "ids": [
+          "u05-p40-10"
+        ]
+      },
+      {
+        "pages": [
+          54
+        ],
+        "text": "cow",
+        "start": 398.45,
+        "end": 399.22,
+        "ids": [
+          "unit-5-vocab-cow"
+        ],
+        "term": "cow"
+      }
+    ]
+  },
+  {
+    "unit": 6,
+    "video": "unit6-web.mp4",
+    "sha256": "8ef48b372b94e09c9d0514962389c75d49df1e36c8326021c7ad87db5c1d7afc",
+    "clips": [
+      {
+        "pages": [
+          42
+        ],
+        "text": "How do people celebrate the Mid-Autumn Festival?",
+        "start": 2.41,
+        "end": 7.16,
+        "ids": [
+          "u06-p41-02",
+          "u06-p41-03"
+        ]
+      },
+      {
+        "pages": [
+          42,
+          43
+        ],
+        "text": "Unit six",
+        "start": 0,
+        "end": 2.07,
+        "ids": [
+          "u06-p41-04",
+          "u06-p42-10"
+        ]
+      },
+      {
+        "pages": [
+          43
+        ],
+        "text": "Sometimes you can see it, but sometimes you can't.",
+        "start": 147.91,
+        "end": 153.97,
+        "ids": [
+          "u06-p42-01",
+          "u06-p42-09"
+        ]
+      },
+      {
+        "pages": [
+          43
+        ],
+        "text": "Listen and chant. &",
+        "start": 72.47,
+        "end": 74.68,
+        "ids": [
+          "u06-p42-03"
+        ]
+      },
+      {
+        "pages": [
+          43
+        ],
+        "text": "Listen. Then point and say. o2m",
+        "start": 12.91,
+        "end": 16.46,
+        "ids": [
+          "u06-p42-04"
+        ]
+      },
+      {
+        "pages": [
+          43
+        ],
+        "text": "Read and guess.",
+        "start": 136.59,
+        "end": 138.8,
+        "ids": [
+          "u06-p42-05"
+        ]
+      },
+      {
+        "pages": [
+          43
+        ],
+        "text": "Ready? Go! ::::",
+        "start": 7.26,
+        "end": 8.96,
+        "ids": [
+          "u06-p42-06"
+        ]
+      },
+      {
+        "pages": [
+          43
+        ],
+        "text": "Sometimes it's a \"C\".",
+        "start": 140.02,
+        "end": 142.82,
+        "ids": [
+          "u06-p42-07"
+        ]
+      },
+      {
+        "pages": [
+          43
+        ],
+        "text": "Sometimes it's an \"O\".",
+        "start": 143.92,
+        "end": 146.78,
+        "ids": [
+          "u06-p42-08"
+        ]
+      },
+      {
+        "pages": [
+          43
+        ],
+        "text": "What is it?",
+        "start": 155.38,
+        "end": 156.48,
+        "ids": [
+          "u06-p42-11"
+        ]
+      },
+      {
+        "pages": [
+          43,
+          54
+        ],
+        "text": "eat mooncakes",
+        "start": 58.94,
+        "end": 61.17,
+        "ids": [
+          "u06-p42-12",
+          "unit-6-vocab-eat-mooncakes"
+        ],
+        "term": "eat mooncakes"
+      },
+      {
+        "pages": [
+          43,
+          54
+        ],
+        "text": "look at the moon",
+        "start": 67.03,
+        "end": 69.31,
+        "ids": [
+          "u06-p42-13",
+          "unit-6-vocab-look-at-the-moon"
+        ],
+        "term": "look at the moon"
+      },
+      {
+        "pages": [
+          43,
+          54
+        ],
+        "text": "play with lanterns",
+        "start": 54.46,
+        "end": 57.15,
+        "ids": [
+          "u06-p42-14",
+          "unit-6-vocab-play-with-lanterns"
+        ],
+        "term": "play with lanterns"
+      },
+      {
+        "pages": [
+          43,
+          54
+        ],
+        "text": "solve riddles",
+        "start": 62.81,
+        "end": 65.16,
+        "ids": [
+          "u06-p42-15",
+          "unit-6-vocab-solve-riddles"
+        ],
+        "term": "solve riddles"
+      },
+      {
+        "pages": [
+          44
+        ],
+        "text": "The Mid-Autumn Festival",
+        "start": 159.55,
+        "end": 161.95,
+        "ids": [
+          "u06-p43-02",
+          "u06-p43-06"
+        ]
+      },
+      {
+        "pages": [
+          44
+        ],
+        "text": "Story",
+        "start": 157.1,
+        "end": 158.01,
+        "ids": [
+          "u06-p43-05"
+        ]
+      },
+      {
+        "pages": [
+          44
+        ],
+        "text": "The Mid-Autumn Festival is a traditional Chinese festival.",
+        "start": 164.3,
+        "end": 170.45,
+        "ids": [
+          "u06-p43-07",
+          "u06-p43-09",
+          "u06-p43-10"
+        ]
+      },
+      {
+        "pages": [
+          45
+        ],
+        "text": "At night, we look at the moon.",
+        "start": 191.16,
+        "end": 194.93,
+        "ids": [
+          "u06-p44-01"
+        ]
+      },
+      {
+        "pages": [
+          45
+        ],
+        "text": "Families have a big dinner together.",
+        "start": 178.36,
+        "end": 182.1,
+        "ids": [
+          "u06-p44-04",
+          "u06-p44-10"
+        ]
+      },
+      {
+        "pages": [
+          45
+        ],
+        "text": "They taste good.",
+        "start": 187.2,
+        "end": 189.03,
+        "ids": [
+          "u06-p44-05"
+        ]
+      },
+      {
+        "pages": [
+          45
+        ],
+        "text": "We eat mooncakes too.",
+        "start": 184.31,
+        "end": 187.17,
+        "ids": [
+          "u06-p44-06"
+        ]
+      },
+      {
+        "pages": [
+          45
+        ],
+        "text": "We play with lanterns.",
+        "start": 173.37,
+        "end": 176.31,
+        "ids": [
+          "u06-p44-07"
+        ]
+      },
+      {
+        "pages": [
+          45
+        ],
+        "text": "What do you like about the Mid-Autumn Festival?",
+        "start": 200.36,
+        "end": 204.52,
+        "ids": [
+          "u06-p44-08"
+        ]
+      },
+      {
+        "pages": [
+          45
+        ],
+        "text": "At night, we look at the moon. It is big and bright.",
+        "start": 191.16,
+        "end": 197.94,
+        "ids": [
+          "u06-p44-09"
+        ]
+      },
+      {
+        "pages": [
+          47
+        ],
+        "text": "CThink What kind of mooncakes do you like?",
+        "start": 236.48,
+        "end": 241.69,
+        "ids": [
+          "u06-p46-02"
+        ]
+      },
+      {
+        "pages": [
+          47
+        ],
+        "text": "Communicate :::::",
+        "start": 205.07,
+        "end": 206.39,
+        "ids": [
+          "u06-p46-03"
+        ]
+      },
+      {
+        "pages": [
+          47
+        ],
+        "text": "Draw and say.",
+        "start": 208.27,
+        "end": 210.09,
+        "ids": [
+          "u06-p46-04"
+        ]
+      },
+      {
+        "pages": [
+          47
+        ],
+        "text": "There's a rabbit on it.",
+        "start": 216.46,
+        "end": 218.78,
+        "ids": [
+          "u06-p46-05"
+        ]
+      },
+      {
+        "pages": [
+          47
+        ],
+        "text": "There's a(n) ... on it.",
+        "start": 225.06,
+        "end": 234.28,
+        "ids": [
+          "u06-p46-06"
+        ]
+      },
+      {
+        "pages": [
+          47
+        ],
+        "text": "This is my mooncake.",
+        "start": 211.94,
+        "end": 214.63,
+        "ids": [
+          "u06-p46-07"
+        ]
+      },
+      {
+        "pages": [
+          47
+        ],
+        "text": "This is my mooncake.",
+        "start": 220.47,
+        "end": 223.15,
+        "ids": [
+          "u06-p46-08"
+        ]
+      },
+      {
+        "pages": [
+          48
+        ],
+        "text": "Now we look at the moon at the Mid-Autumn Festival.",
+        "start": 278.98,
+        "end": 284.07,
+        "ids": [
+          "u06-p47-02",
+          "u06-p47-10",
+          "u06-p47-18"
+        ]
+      },
+      {
+        "pages": [
+          48
+        ],
+        "text": "Can you see Chang'e?",
+        "start": 286.07,
+        "end": 288.61,
+        "ids": [
+          "u06-p47-04",
+          "u06-p47-06"
+        ]
+      },
+      {
+        "pages": [
+          48
+        ],
+        "text": "Chang'e takes the pill.",
+        "start": 271.81,
+        "end": 274.46,
+        "ids": [
+          "u06-p47-05"
+        ]
+      },
+      {
+        "pages": [
+          48
+        ],
+        "text": "Extend & :::",
+        "start": 242.25,
+        "end": 243.36,
+        "ids": [
+          "u06-p47-07"
+        ]
+      },
+      {
+        "pages": [
+          48
+        ],
+        "text": "It's a pill to live forever.",
+        "start": 256.96,
+        "end": 260.28,
+        "ids": [
+          "u06-p47-08",
+          "u06-p47-09"
+        ]
+      },
+      {
+        "pages": [
+          48
+        ],
+        "text": "Q'Think What do you like about the story?",
+        "start": 292.01,
+        "end": 296.99,
+        "ids": [
+          "u06-p47-11"
+        ]
+      },
+      {
+        "pages": [
+          48
+        ],
+        "text": "The story of Chang'e",
+        "start": 245.79,
+        "end": 248.42,
+        "ids": [
+          "u06-p47-12"
+        ]
+      },
+      {
+        "pages": [
+          48
+        ],
+        "text": "There's only one pill.",
+        "start": 262.45,
+        "end": 265.15,
+        "ids": [
+          "u06-p47-13",
+          "u06-p47-20",
+          "u06-p47-21"
+        ]
+      },
+      {
+        "pages": [
+          48
+        ],
+        "text": "Yi shoots down nine of the suns.",
+        "start": 251.09,
+        "end": 254.68,
+        "ids": [
+          "u06-p47-15",
+          "u06-p47-19"
+        ]
+      },
+      {
+        "pages": [
+          48
+        ],
+        "text": "You can't have it!",
+        "start": 267.26,
+        "end": 269.34,
+        "ids": [
+          "u06-p47-16",
+          "u06-p47-17"
+        ]
+      },
+      {
+        "pages": [
+          48
+        ],
+        "text": "Chang'e takes the pill. She flies to the moon.",
+        "start": 271.81,
+        "end": 276.8,
+        "ids": [
+          "u06-p47-22"
+        ]
+      },
+      {
+        "pages": [
+          48
+        ],
+        "text": "She flies to the moon.",
+        "start": 274.74,
+        "end": 276.8,
+        "ids": [
+          "u06-p47-23"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "-am",
+        "start": 336.06,
+        "end": 336.81,
+        "ids": [
+          "u06-p48-01"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "-an",
+        "start": 352.12,
+        "end": 352.84,
+        "ids": [
+          "u06-p48-02"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "-at",
+        "start": 301.07,
+        "end": 301.78,
+        "ids": [
+          "u06-p48-03"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "-ed",
+        "start": 369.32,
+        "end": 370.02,
+        "ids": [
+          "u06-p48-04"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "-en",
+        "start": 400.26,
+        "end": 401.01,
+        "ids": [
+          "u06-p48-05"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "-et",
+        "start": 384.52,
+        "end": 385.22,
+        "ids": [
+          "u06-p48-06"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "-ig",
+        "start": 416.73,
+        "end": 417.44,
+        "ids": [
+          "u06-p48-07"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "-in",
+        "start": 433.69,
+        "end": 434.42,
+        "ids": [
+          "u06-p48-08"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "-ip",
+        "start": 451.2,
+        "end": 451.83,
+        "ids": [
+          "u06-p48-09"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "3 Ted",
+        "start": 376.15,
+        "end": 376.98,
+        "ids": [
+          "u06-p48-10"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "3 net",
+        "start": 392.04,
+        "end": 392.83,
+        "ids": [
+          "u06-p48-11"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "Martin",
+        "start": 439.11,
+        "end": 440.17,
+        "ids": [
+          "u06-p48-12"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "Sam",
+        "start": 340.03,
+        "end": 340.89,
+        "ids": [
+          "u06-p48-14"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "Sounds &:::",
+        "start": 297.42,
+        "end": 298.46,
+        "ids": [
+          "u06-p48-15"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "bed",
+        "start": 381.4,
+        "end": 382.09,
+        "ids": [
+          "u06-p48-16"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "big",
+        "start": 424.88,
+        "end": 425.8,
+        "ids": [
+          "u06-p48-17"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "bin",
+        "start": 446.67,
+        "end": 447.51,
+        "ids": [
+          "u06-p48-18"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "can",
+        "start": 359.99,
+        "end": 360.75,
+        "ids": [
+          "u06-p48-19"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "cap",
+        "start": 322.72,
+        "end": 323.47,
+        "ids": [
+          "u06-p48-20"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "cat",
+        "start": 306.42,
+        "end": 307.18,
+        "ids": [
+          "u06-p48-21"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "chip",
+        "start": 460.11,
+        "end": 460.79,
+        "ids": [
+          "u06-p48-22"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "dig",
+        "start": 429.03,
+        "end": 429.9,
+        "ids": [
+          "u06-p48-23"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "fan",
+        "start": 356.14,
+        "end": 356.85,
+        "ids": [
+          "u06-p48-25"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "fat",
+        "start": 309.37,
+        "end": 310.12,
+        "ids": [
+          "u06-p48-26"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "ham",
+        "start": 347.92,
+        "end": 348.7,
+        "ids": [
+          "u06-p48-27"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "hat",
+        "start": 313.8,
+        "end": 314.55,
+        "ids": [
+          "u06-p48-28"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "hen",
+        "start": 404.3,
+        "end": 405.09,
+        "ids": [
+          "u06-p48-29"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "jam",
+        "start": 343.95,
+        "end": 344.78,
+        "ids": [
+          "u06-p48-30"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "map",
+        "start": 326.92,
+        "end": 327.71,
+        "ids": [
+          "u06-p48-31"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "nap",
+        "start": 330.93,
+        "end": 331.77,
+        "ids": [
+          "u06-p48-32"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "pan",
+        "start": 363.98,
+        "end": 364.71,
+        "ids": [
+          "u06-p48-33"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "pen",
+        "start": 408.38,
+        "end": 409.21,
+        "ids": [
+          "u06-p48-34"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "pet",
+        "start": 388.22,
+        "end": 388.97,
+        "ids": [
+          "u06-p48-35"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "pig",
+        "start": 420.82,
+        "end": 421.54,
+        "ids": [
+          "u06-p48-36"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "red",
+        "start": 372.04,
+        "end": 372.89,
+        "ids": [
+          "u06-p48-37"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "ship",
+        "start": 454.96,
+        "end": 455.81,
+        "ids": [
+          "u06-p48-38"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "ten",
+        "start": 412.29,
+        "end": 413.1,
+        "ids": [
+          "u06-p48-39"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "tin",
+        "start": 442.25,
+        "end": 443.03,
+        "ids": [
+          "u06-p48-40"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "trip",
+        "start": 462.8,
+        "end": 463.57,
+        "ids": [
+          "u06-p48-41"
+        ]
+      },
+      {
+        "pages": [
+          49
+        ],
+        "text": "wet",
+        "start": 395.97,
+        "end": 396.73,
+        "ids": [
+          "u06-p48-42"
+        ]
+      }
+    ]
+  }
+]

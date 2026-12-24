@@ -4,7 +4,7 @@
 
 ## 1. 项目目标与当前交付状态
 
-这是一个纯静态、面向家庭使用的英语课本点读 PWA。孩子可在教材图上直接点英文，播放对应的预生成女声/英语音频；还可进入单词学习、词义选择与听写练习。网站部署到 GitHub Pages，不需要后端、数据库或运行时 API。
+这是一个纯静态、面向家庭使用的英语课本点读 PWA。孩子可在教材图上直接点英文，播放对应的教材原声或后备英语录音；还可进入单词学习、词义选择与听写练习。网站部署到 GitHub Pages，不需要后端、数据库或运行时 API。
 
 当前已交付课程是：`shenzhen-hj-2025 / grade-2 / semester-1`（深圳沪教版二年级上册）。其中 Unit 1–6 和“其他”均可点读；PDF 第 49 页及之后归入“其他”。“其他”中的 Word list 支持单词学习和练习。
 
@@ -76,7 +76,9 @@ docs/                              本指南及专题规范
 5. **正常路径必须播放预生成 `.m4a`。** 只有音频清单不存在对应条目时才使用浏览器语音兜底；已有录音播放失败时应明确提示并允许重试，不得因浏览器播放限制、离线分段读取失败或旧请求被取消而悄悄改用 TTS。安卓可能发起音频 Range 请求，`sw.js` 必须从完整离线 m4a 构造 206 响应；视频初次按需联网，单独下载后可离线播放。
    首次播放失败会从专用离线缓存（其次为运行时缓存）读取完整文件，转换为 Blob 自动重试一次；仍失败才提示再次点击。确认完整缓存缺失时提示联网补下载，并解除“已离线”标记以允许增量补齐。切换播放和完成播放时释放 Blob URL，异步重试必须核对当前播放器，防止旧请求串音。
    点读和词汇练习共用同一录音选择逻辑，慢速开关通过保持音调的 `playbackRate=0.5` 放慢，正常为 1。不生成或保留单独的慢速文件。切换开关会立即更新正在播放的音频；“听拼写”为普通 0.8、慢速 0.6。
-6. **点读与词汇练习共用 Wikimedia Commons 真人录音。** 在 `resources/shared/audio/words/recordings.js` 登记录音，优先采用美式朗读者 Dvortygirl。其他已核实的美式录音可以补缺。美式录音的署名、许可及原文件链接详见 `en-us/commons/CREDITS.md`。保留原来已接入的澳洲整条录音作为后备。单词学习及其练习中的词组逐词播放，允许用其他朗读者补齐；按词表中的实际词形匹配。确无已核实真人音的词可在本册词表脚本的 ENGLISH_VOCABULARY_AUDIO_FALLBACKS 中登记已有课本录音的对应片段。点读热区仍优先播放完整录音。句子、对话和指令只匹配完整录音。离线构建使用同一匹配函数，仅打包本册实际需要的片段。
+6. **点读、单词学习和听写优先复用本册单元视频原声。** 在本册 `audio/video-readings/index.json` 按来源单元登记视频文件、SHA-256、教材印刷页码、条目 ID 和秒级起止时间。多个热区属于同一句时共用完整句子。词组优先截取连续朗读。对齐先核对整句文字，再检查首尾和相邻台词，保留词尾及自然停顿。视频未朗读的纸面指令、例词和无法确认的条目记在同目录 `pending.tsv`，继续使用已有音源。
+   运行 `node tools/extract-video-readings.mjs <课程ID>` 生成按单元存放的 M4A 和本册 `audio/video-readings.js`，在 HTML 中先于共享录音脚本加载。视频替换后需要重新核对切点并更新源文件哈希。运行 `node tools/build-web-assets.mjs --course <课程ID>` 更新基础离线包。安装过的设备可增量更新，MP4 仍由各单元独立缓存。
+   没有视频整词录音时，词汇可使用共享词库。缺少整段词组录音时允许逐个播放词组中的完整单词。句子只用连续录音。外部录音来源与授权见各音源目录的 CREDITS.md。
    “听拼写”全册共用 `resources/shared/audio/alphabet/{a..z}-v6.m4a`。录音为 dersuperanton 的 [Alphabet Letters ABC Male](https://freesound.org/people/dersuperanton/sounds/434730/)，授权为 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。源文件在 `tools/sources/dersuperanton-alphabet/434730.mp3`。运行 `node tools/generate-alphabet-audio.mjs` 按字母切分并转为单声道 AAC，每段包含作者、来源和授权。离线包只收录发布用的 M4A。
 7. **不要首屏预下载整册。** 当前页优先，前后页空闲时预热；完整课程由家长主动点击“离线下载”。
 8. **记住学习位置。** 单元、课本页、点读/单词视图和练习类型均使用 `localStorage` 恢复；改动渲染逻辑时不得清除这些键。
@@ -137,7 +139,7 @@ docs/                              本指南及专题规范
 ### D. 生成并核对音频
 
 1. 先确保所有 `unit-N.js` 都能被加载、每条英文文本无乱码。
-2. 仅生成一份正常音频并刷新音频清单：
+2. 先按[点读发音规范](./point-reading-standard.md#发音)定位视频台词、核对完整句、切片并复用。缺项查 Wikimedia Commons 等公开真人来源。以下命令用于需要整册生成静态合成后备音频的情形：
 
    ```bash
    node tools/generate-course-audio.mjs --all --course <课程ID> --units-root content/curricula/<地区-版本-年份>/grade-<年级>/semester-<学期>/units --normal-rate 150 --prune

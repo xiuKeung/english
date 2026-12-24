@@ -37,21 +37,32 @@
 
 ## 发音
 
-- 每次点击文本均通过统一 `play()` 函数播放；不得在单元代码中自行创建音频播放器。
-- 优先播放清单中存在的预生成音频；缺少音频时才直接使用设备的浏览器英文朗读。这样既保持固定音色，也避免手机或 PWA 为不存在的音频触发 404。
-- 若为新单元生成质量可靠、已确认可发布的音频，命名必须为：
+点读、单词学习和听写通过 `play()` 共用录音。先匹配本册视频原声，再查已有公开真人录音，最后使用本册预生成的合成音。条目没有可用文件时才使用浏览器英文 TTS。已登记的文件播放失败时提示重试，方便发现缺文件或缓存问题。慢速沿用同一文件，以 0.5 倍播放并保持音调。
 
-  ```text
-  resources/curricula/shenzhen-hj-2025-grade-2-semester-1/audio/
-    manifest.js
-    unit-1/normal/<content-id>.m4a
-    unit-2/normal/<content-id>.m4a
-  ```
+### 按教材页码提取单元视频原声
 
-- 使用 `node tools/generate-course-audio.mjs --all --normal-rate 150 --prune` 生成所有单元。该工具只生成正常音频，从单元数据读取 ID 与英文文本、跳过明显 OCR 杂讯、清理无效音频，并自动刷新 `manifest.js`；新增课程须附加 `--course` 与 `--units-root`，见开发指南。
-- 慢速播放复用正常文件，以 0.5 倍速并保持音调播放；不生成单独的慢速音频。仅修正少量课本内容时，使用 `--unit unit-2 --id <content-id> --force` 精准重建。
-- `manifest.js` 同时保存 `内容 ID → 英文文本 / 单元` 与按教材页排序的 `ENGLISH_LISTENING_TRACKS`。听力播放应读取这份清单，不能凭文件名或页面文字推测顺序；同一段音频可同时被点读与听力队列复用。
-- 课本热区、朗读队列和单词学习共用 `recordedEnglishPaths`。优先使用 Commons 美式真人录音。词组可以组合不同朗读者的单词；句子仅允许匹配整句，音素练习沿用其原音频；其余条目按“英文文本优先、所属单元优先”寻找 `manifest.js` 中已有的课本音频，绝不生成第二份单词音频。只有课本确实不存在该词时才回退浏览器朗读。
+1. 从单元数据和词表列出教材**印刷页码**、热区或词卡 ID、完整英文。OCR 把一句拆成多行时，先对照页图还原整句。例如第 48 页的 `Yi shoots down nine of the suns.` 跨两行，两处热区都应读完整的一句。
+2. 用本册 `videos/` 下的发布版 MP4 定位台词。可先用 FFmpeg 导出单声道 16 kHz 音轨，以 Whisper 的词级时间戳查找候选，再用静音检测查看相邻停顿。紧邻的台词可用 PocketSphinx 强制对齐已核对的原文。识别时间戳只用于定位，尤其要复核人名、复数词尾和有背景音乐的段落。
+3. 对照原视频试听候选片段和前后一句。起点放在第一个音之前，终点留足最后一个词的尾音，保留句内停顿。词组优先截完整的连续朗读。单词优先选单独示范的那一次。无法确认边界或视频跳读时，把条目记入 `audio/video-readings/pending.tsv`，再按下节补缺。
+4. 编辑本册 `audio/video-readings/index.json`。每个单元记录 `unit`、`video`、源视频 `sha256` 和 `clips`。每段记录 `pages`、`text`、以秒计的 `start` 和 `end`，以及共用此段的 `ids`。可复用的完整词或词组另填小写 `term`。从项目根目录运行以下命令，替换实际课程 ID：
+
+   ```bash
+   course_id=shenzhen-hj-2025-grade-2-semester-1
+   node tools/extract-video-readings.mjs "$course_id"
+   node tools/build-web-assets.mjs --course "$course_id"
+   ```
+
+5. 第一条命令按索引切出 `audio/video-readings/unit-N/*.m4a` 并生成 `audio/video-readings.js`。新册在 HTML 中先加载本册索引，再加载共享录音脚本。视频哈希改变时，重新核对受影响单元的切点后再构建。第二条命令更新本册基础离线包。下载基础包后断网刷新，分别从热区、词卡和听写播放同一条目，检查整句首尾、词组连读和慢速效果；视频包继续按单元单独下载。
+
+### 用公开真人录音补缺
+
+- 先查 `resources/shared/audio/words/recordings.js` 和音源目录。同一词形已有合适录音时直接复用。新增时，可从英文维基词典词条的 Pronunciation 栏进入 Wikimedia Commons 文件页，也可在 Commons 按准确拼写搜索音频。优先找同一朗读者的美式录音，例如 Dvortygirl，并核对实际发音、词形、口音、作者和许可。[现有 Commons 来源记录](../resources/shared/audio/words/en-us/commons/CREDITS.md)
+- Commons 缺词时，可用其他已有公开录音。例如从 LibriVox 原文定位含目标词的句子，再到对应章节核对并截取完整词。将选定录音转为单声道 AAC/M4A，放入相应语言及音源目录；在同目录 `CREDITS.md` 记录来源链接、朗读者、许可，节选另记章节和起止时间。将词形和路径登记到共享脚本，再重建离线清单。[现有 LibriVox 节选记录](../resources/shared/audio/words/en-us/librivox/CREDITS.md)
+- 缺少词组整段原声时，词汇练习可按顺序播放各组成词的真人录音。每个词须保留教材中的词形，例如 `lanterns` 要有复数尾音。句子、对话和指令只用完整连续录音。
+
+### 合成音兜底
+
+真人来源缺失时，沿用本册 `audio/<单元>/normal/<内容ID>.m4a`。需要补文件时，用 `tools/generate-course-audio.mjs` 按内容 ID 生成正常速度 150 的音频，并刷新 `audio/manifest.js`。听力顺序沿用该清单的 `ENGLISH_LISTENING_TRACKS`。浏览器 TTS 用于没有静态音频映射的条目。新册参数和单条重建命令见[开发指南](./development-guide.md)。
 
 ## 页签与单元切换
 

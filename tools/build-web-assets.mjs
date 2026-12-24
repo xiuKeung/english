@@ -48,6 +48,8 @@ for(const course of selected) {
       runInNewContext(readFileSync(file, "utf8"), recordingContext);
     }
   }
+  const videoReadings = join(courseRoot,course.id,"audio/video-readings.js");
+  if (existsSync(videoReadings)) runInNewContext(readFileSync(videoReadings,"utf8"), recordingContext);
   runInNewContext(readFileSync(recordingRegistry,"utf8"), recordingContext);
   const usedRecordings = new Set();
   for (const data of Object.values(recordingContext.window)) {
@@ -98,6 +100,7 @@ for(const course of selected) {
   }
   for(const directory of [course.contentRoot,audio,pages,brandRoot,join(root,"resources","shared","audio")]) for(const file of walk(directory)) {
     if (replacedClips.has(file)) continue;
+    if (file.startsWith(join(audio,"video-readings") + "/") && !usedRecordings.has(file)) continue;
     if (file.startsWith(dirname(recordingRegistry) + "/") && !usedRecordings.has(file) && file !== recordingRegistry) continue;
     if(file.startsWith(audio+"/")&&file.includes("/slow/")) continue;
     if(file.endsWith(".png")&&file.startsWith(pages)) continue;

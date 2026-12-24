@@ -42,8 +42,4 @@ Apple 的 `Speech` framework 不是网页 API，因此不能由纯静态网页�
 
 ## 音频策略
 
-先生成每个单词和每句话的标准语速音频，再从同一文本生成慢速版本。音频文件不直接以中文文案命名，而是使用内容 ID：
-
-`resources/curricula/shenzhen-hj-2025-grade-2-semester-1/audio/unit-1/normal/u01-story-03.m4a`
-
-这避免教材修订时错配，也便于将来替换为授权原声。
+各学习模式共用本册视频原声和共享真人录音，缺项使用本册合成音，最后由浏览器 TTS 兜底。正常与慢速共用一份 M4A。来源选择、切点索引和验收步骤见[点读发音规范](./point-reading-standard.md#发音)。
