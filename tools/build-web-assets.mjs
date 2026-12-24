@@ -40,10 +40,38 @@ for(const course of selected) {
 }
 
 const commonAssets=["./","./index.html","./style.css","./main.js","./sw.js","./manifest.webmanifest"];
+const recordingRegistry = join(root,"resources/shared/audio/words/en-au/commander-keane/recordings.js");
 for(const course of selected) {
+  const recordingContext = {window:{}};
+  for (const dir of ["units", "practice/vocabulary"]) {
+    for (const file of walk(join(course.contentRoot, dir)).filter(file => file.endsWith(".js"))) {
+      runInNewContext(readFileSync(file, "utf8"), recordingContext);
+    }
+  }
+  runInNewContext(readFileSync(recordingRegistry,"utf8"), recordingContext);
+  const usedRecordings = new Set();
+  for (const data of Object.values(recordingContext.window)) {
+    const items = Array.isArray(data) ? data : [...(data.words || []), ...(data.sentences || [])];
+    for (const item of items) {
+      for (const path of recordingContext.window.recordedEnglishPaths(item.text, item.id) || []) {
+        usedRecordings.add(join(root, path));
+      }
+    }
+  }
   const resourceRoot=join(courseRoot,course.id), pages=join(resourceRoot,"pages"), audio=join(resourceRoot,"audio"), videos=join(resourceRoot,"videos"), offline=join(resourceRoot,"offline-assets.js");
   const videoManifestAsset=include(join(videos,"manifest.js"));
   const assets=[...commonAssets,include(offline),videoManifestAsset];
+  const audioContext = {window:{}};
+  runInNewContext(readFileSync(join(audio,"manifest.js"),"utf8"), audioContext);
+  const replacedClips = new Set();
+  for (const [id, item] of Object.entries(audioContext.window.ENGLISH_AUDIO_ITEMS)) {
+    const paths = recordingContext.window.recordedEnglishPaths(item.text, id);
+    if (!paths) continue;
+    for (const path of paths) {
+      if (!existsSync(join(root,path))) throw new Error(`Missing shared recording: ${path}`);
+    }
+    replacedClips.add(join(audio, item.unit, "normal", id + ".m4a"));
+  }
   // Keep video packs separate from the textbook pack. Each unit's keys match
   // the player URLs exactly, including revision queries.
   const videoManifest=readFileSync(join(videos,"manifest.js"),"utf8");
@@ -62,6 +90,8 @@ for(const course of selected) {
     videoPacks[unitId]={assets:videoAssets,sizes,hashes,bytes:Object.values(sizes).reduce((sum,size)=>sum+size,0),version:createHash("sha256").update(JSON.stringify(hashes)).digest("hex").slice(0,12)};
   }
   for(const directory of [course.contentRoot,audio,pages,brandRoot,join(root,"resources","shared","audio")]) for(const file of walk(directory)) {
+    if (replacedClips.has(file)) continue;
+    if (dirname(file) === dirname(recordingRegistry) && file.endsWith(".m4a") && !usedRecordings.has(file)) continue;
     if(file.startsWith(audio+"/")&&file.includes("/slow/")) continue;
     if(file.endsWith(".png")&&file.startsWith(pages)) continue;
     if(/\.(?:js|webp|m4a|png|svg)$/i.test(file)) assets.push(include(file));

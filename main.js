@@ -4,7 +4,7 @@ const readyCourseId="shenzhen-hj-2025-grade-2-semester-1";
 const courseCatalog=Array.from({length:6},(_,index)=>index+1).flatMap((grade)=>[1,2].map((semester)=>({id:`shenzhen-hj-2025-grade-${grade}-semester-${semester}`,label:`${["一","二","三","四","五","六"][grade-1]}年级 · ${semester===1?"上册":"下册"}`,ready:grade===2&&semester===1})));
 const audioRoot = "./resources/curricula/shenzhen-hj-2025-grade-2-semester-1/audio";
 const icons = { feel:"✋", see:"👀", smell:"🌼", hear:"👂", taste:"🍓", kitten:"🐱", puppy:"🐶", rabbit:"🐰", flowers:"💐", egg:"🥚" };
-const state = { slow:false, selected:null, audio:null, queue:[], queueIndex:0, recorder:null, chunks:[], recordUrl:null, speechToken:0, speechWakeTimer:null, preferredVoice:null, dictationAutoTimer:null };
+const state = { slow:false, selected:null, audio:null, queue:[], queueIndex:0, recorder:null, chunks:[], recordUrl:null, speechToken:0, speechWakeTimer:null, preferredVoice:null, practiceAutoTimer:null };
 const preloadedPageImages = new Set();
 const $ = (s) => document.querySelector(s);
 const vocabStudy = $("#vocab-study"), vocabPractice = $("#vocab-practice"), vocabularySection = $("#vocabulary"), readerContent = $("#reader-content"), sentenceList = $("#sentence-list"), chosenLine = $("#chosen-line"), toast = $("#toast");
@@ -62,12 +62,26 @@ function speakFallback(text, done) {
   if (wasBusy) setTimeout(start, 80); else start();
 }
 function play(item, node, done) {
-  clearTimeout(state.dictationAutoTimer); state.dictationAutoTimer=null;
+  clearTimeout(state.practiceAutoTimer); state.practiceAutoTimer=null;
   stopSpelling();
+  const recordingPaths = window.recordedEnglishPaths(item.text, item.id);
+  if (recordingPaths) {
+    let index = 0;
+    const next = () => {
+      if (index < recordingPaths.length) playRecording(recordingPaths[index++], node, next);
+      else done?.();
+    };
+    next();
+    return;
+  }
   const audioId=item.audioId||item.id;
   if (!window.ENGLISH_AUDIO_INDEX?.has(audioId)) { if (state.audio) { state.audio.pause(); state.audio.currentTime=0; state.audio=null; } resetPlaying(); node?.classList.add("playing"); speakFallback(item.text, () => { node?.classList.remove("playing"); done?.(); }); return; }
+  playRecording(audioPath(audioId), node, done);
+}
+
+function playRecording(src, node, done) {
   stopAudio({clearQueue:false}); resetPlaying(); node?.classList.add("playing");
-  const player = new Audio(audioPath(audioId)); state.audio = player;
+  const player = new Audio(src); state.audio = player;
   setAudioSpeed(player,state.slow?.5:1);
   const finish = () => { node?.classList.remove("playing"); releaseAudioUrl(player); if (state.audio === player) state.audio=null; done?.(); };
   player.addEventListener("ended", ()=>{ if(state.audio===player)finish(); }, { once:true });
@@ -86,7 +100,7 @@ function play(item, node, done) {
       let cached;
       if("caches" in window) {
         const cache=await caches.open("little-ear-offline");
-        cached=await cache.match(audioPath(audioId))||await caches.match(audioPath(audioId));
+        cached=await cache.match(src)||await caches.match(src);
       }
       if(state.audio!==player)return;
       if(!cached||cached.status!==200) {
@@ -190,19 +204,15 @@ function recordStudy(item,playAudio=false) {
 function recordPracticeAudio(item,type) {
   const word=recordWord(item); word.plays[type]=(word.plays[type]||0)+1; saveLearningRecord();
 }
-function memoryDue(item) {
-  const memory=learningState.record?.words[item.id]?.memory;
-  return memory?.nextReviewAt && new Date(memory.nextReviewAt).getTime()<=Date.now();
-}
 function renderLearningRecord() {
   const record=learningState.record, target=$("#learning-record"); if(!record)return;
   const seen=learningState.items.filter((item)=>record.words[item.id]?.seen).length;
   const names={"choice-en-zh":"英认中","choice-zh-en":"中认英","listen-choice":"听音选词义",dictation:"听写"};
   const summaries=Object.entries(names).map(([type,name])=>{ const mode=record.modes[type]||{}; const result=type==="dictation"?`首次独立拼对 ${mode.firstIndependentCorrect??mode.firstCorrect??0} / ${mode.firstAttempts||0} · 提示后拼对 ${mode.assistedCorrect||0}`:`首次答对 ${mode.firstCorrect||0} / ${mode.firstAttempts||0}`; return `<div><strong>${name}</strong><span>${result} · 完成 ${mode.completed||0} 轮</span></div>`; }).join("");
   const needsReview=learningState.items.filter((item)=>Object.entries(record.words[item.id]?.results||{}).some(([type,result])=>(result.wrong>0&&result.lastCorrect===false)||(type==="dictation"&&result.lastIndependentCorrect===false))).map((item)=>item.text);
-  const due=learningState.items.filter(memoryDue);
+  const guided=learningState.items.filter(item => record.words[item.id]?.memory?.guidedCorrect).length;
   const remembered=learningState.items.filter((item)=>record.words[item.id]?.memory?.independentCorrect).length;
-  target.innerHTML=`<p>已学习 ${seen} / ${learningState.items.length} 词 · 最近学习 ${record.updatedAt?new Date(record.updatedAt).toLocaleString("zh-CN"):"暂无"}</p><div class="record-modes">${summaries}</div><p>记忆训练：独立拼对过 ${remembered} 词 · 到期复习 ${due.length} 项</p><p>到期内容：${due.length?escapeHtml(due.map((item)=>item.text).join("、")):"暂无"}</p><p>需要复习：${needsReview.length?escapeHtml(needsReview.join("、")):"暂无"}</p><button type="button" data-clear-record>清空本单元记录</button>`;
+  target.innerHTML=`<p>已学习 ${seen} / ${learningState.items.length} 词 · 最近学习 ${record.updatedAt?new Date(record.updatedAt).toLocaleString("zh-CN"):"暂无"}</p><div class="record-modes">${summaries}</div><p>记忆训练：提示后拼对过 ${guided} 项 · 独立拼对过 ${remembered} 词</p><p>需要复习：${needsReview.length?escapeHtml(needsReview.join("、")):"暂无"}</p><button type="button" data-clear-record>清空本单元记录</button>`;
   target.querySelector("[data-clear-record]").addEventListener("click",()=>{ if(!window.confirm("清空本单元全部学习记录？此操作无法恢复。"))return; learningState.record={schema:1,words:{},modes:{},updatedAt:null}; learningState.memorySession=null; try { localStorage.removeItem(recordKey(unit.id)); } catch (_) {} renderStudyCard({trackView:false}); renderLearningRecord(); });
 }
 let spellingToken=0;
@@ -220,7 +230,7 @@ function playSpelling(item,button) {
     letters.forEach((node)=>node.classList.remove('active'));
     while(index<letters.length&&!/^[a-z]$/i.test(letters[index].textContent))index++;
     if(index>=letters.length) { stopSpelling(); return; }
-    const node=letters[index++], letter=node.textContent.toLowerCase(), version="aegmw".includes(letter)?3:2, audio=new Audio(`./resources/shared/audio/alphabet/${letter}-v${version}.m4a`); state.spellingAudio=audio;
+    const node=letters[index++], letter=node.textContent.toLowerCase(), audio=new Audio(`./resources/shared/audio/alphabet/${letter}-v6.m4a`); state.spellingAudio=audio;
     setAudioSpeed(audio,state.slow?.6:.8);
     audio.addEventListener('playing',()=>{ if(token===spellingToken)node.classList.add('active'); });
     audio.addEventListener('ended',next,{once:true});
@@ -234,112 +244,186 @@ function renderStudyCard({trackView=true}={}) {
   if(learningState.memorySession) { renderMemorySession(); return; }
   const items = learningState.items; if (!items.length) return;
   const index = Math.max(0, Math.min(learningState.studyIndex, items.length - 1)); learningState.studyIndex=index; const item=items[index];
-  const due=items.filter(memoryDue).length;
-  vocabStudy.innerHTML=`<p class="study-progress">${index+1} / ${items.length}</p><div class="study-card"><p class="study-word" aria-label="${escapeHtml(item.text)}">${[...item.text].map((letter)=>`<span class="spelling-letter" aria-hidden="true">${escapeHtml(letter)}</span>`).join('')}</p><p class="study-meaning">${escapeHtml(item.meaning || "点击朗读，先听一听")}</p></div><div class="study-actions"><button type="button" data-study="previous">上一个</button><button class="primary-action" type="button" data-study="play">听读音</button><button class="spell-action" type="button" data-study="spell" aria-pressed="false">听拼写</button><button type="button" data-study="next">下一个</button></div><div class="memory-entry"><button type="button" data-memory-start>开始记忆训练</button>${due?`<button type="button" data-memory-review>复习到期 ${due} 项</button>`:""}</div>`;
+  vocabStudy.innerHTML=`<p class="study-progress">${index+1} / ${items.length}</p><div class="study-card"><p class="study-word" aria-label="${escapeHtml(item.text)}">${[...item.text].map((letter)=>`<span class="spelling-letter" aria-hidden="true">${escapeHtml(letter)}</span>`).join('')}</p><p class="study-meaning">${escapeHtml(item.meaning || "点击朗读，先听一听")}</p></div><div class="study-actions"><button type="button" data-study="previous">上一个</button><button class="primary-action" type="button" data-study="play">听读音</button><button class="spell-action" type="button" data-study="spell" aria-pressed="false">听拼写</button><button type="button" data-study="next">下一个</button></div><div class="memory-entry"><button type="button" data-memory-start>开始记忆训练</button></div>`;
   vocabStudy.querySelector('[data-study="spell"]').addEventListener('click',(event)=>playSpelling(item,event.currentTarget));
   vocabStudy.querySelector('[data-memory-start]').addEventListener('click',()=>startMemorySession(items));
-  vocabStudy.querySelector('[data-memory-review]')?.addEventListener('click',()=>startMemorySession(items.filter(memoryDue)));
   if(trackView&&learningState.view==="vocabulary"&&learningState.vocabView==="study") recordStudy(item);
   vocabStudy.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => { const action=button.dataset.study; if(action === "play") { recordStudy(item,true); play(item,button); } if(action === "previous") { learningState.studyIndex=(index-1+items.length)%items.length; renderStudyCard(); } if(action === "next") { learningState.studyIndex=(index+1)%items.length; renderStudyCard(); } }));
 }
-function startMemorySession(items) {
-  stopAudio();
-  learningState.memorySession={queue:items.map((item)=>({item,retryCount:0})),total:items.length,completed:0,independent:0,guided:0,phrases:0,wrong:0,current:null,phase:"preview",answer:"",hintCount:0};
-  nextMemoryCard();
-}
-function nextMemoryCard() {
-  stopAudio();
-  const session=learningState.memorySession;
-  session.current=session.queue.shift()||null;
-  session.phase=session.current?"preview":"complete";
-  session.answer=session.current&&!/^[a-z]+$/i.test(session.current.item.text)?[]:"";
-  session.hintCount=0;
-  session.tiles=session.current&&!/^[a-z]+$/i.test(session.current.item.text)?shuffle(session.current.item.text.split(" ").map((text,index)=>({text,index}))):[];
-  renderMemorySession();
-}
-function scheduleMemoryReview(item,correct,assisted,phrase) {
-  const word=recordWord(item);
-  const memory=word.memory ||= {attempts:0,independentCorrect:0,guidedCorrect:0,wrong:0,stage:0,nextReviewAt:null};
+function recordMemoryResult(item, correct, assisted) {
+  const word = recordWord(item);
+  const memory = word.memory ||= {attempts:0, independentCorrect:0, guidedCorrect:0, wrong:0};
   memory.attempts++;
-  const now=Date.now();
-  if(correct&&!assisted&&!phrase) {
-    const lastDay=memory.lastIndependentAt?new Date(memory.lastIndependentAt).toDateString():null;
-    const today=new Date(now).toDateString();
-    memory.stage=lastDay===today?Math.max(1,memory.stage):Math.min(4,memory.stage+1);
+  if (!correct) memory.wrong++;
+  else if (assisted) memory.guidedCorrect++;
+  else {
     memory.independentCorrect++;
-    memory.lastIndependentAt=new Date(now).toISOString();
-    memory.nextReviewAt=new Date(now+[0,1,3,7,14][memory.stage]*86400000).toISOString();
-  } else if(correct) {
-    memory.guidedCorrect++;
-    memory.stage=phrase?1:0;
-    memory.nextReviewAt=new Date(now+(phrase?86400000:0)).toISOString();
-  } else {
-    memory.wrong++;
-    memory.stage=0;
-    memory.nextReviewAt=new Date(now).toISOString();
+    memory.lastIndependentAt = new Date().toISOString();
   }
   saveLearningRecord();
 }
-function finishMemoryAnswer() {
-  const session=learningState.memorySession, item=session.current.item;
-  const phrase=!/^[a-z]+$/i.test(item.text);
-  const answer=phrase?session.answer.map((index)=>session.tiles.find((tile)=>tile.index===index)?.text).join(" "):session.answer;
-  const correct=answer.toLowerCase()===item.text.toLowerCase();
-  const assisted=phrase||session.hintCount>0;
-  session.result={correct,assisted,answer};
-  session.phase="feedback";
-  scheduleMemoryReview(item,correct,assisted,phrase);
-  if(!correct||(!phrase&&assisted)) {
-    session.queue.splice(Math.min(2,session.queue.length),0,{item,retryCount:session.current.retryCount+1});
-    if(!correct)session.wrong++;
-    else session.guided++;
-  } else {
-    session.completed++;
-    if(phrase)session.phrases++;
-    else session.independent++;
+const alphabet = "abcdefghijklmnopqrstuvwxyz";
+
+function startMemorySession(items) {
+  // Prefer words still being learned. Rotate mastered words by their last successful dictation.
+  const memory = (item) => learningState.record.words[item.id]?.memory;
+  const rank = (item) => memory(item)?.independentCorrect ? 1 : 0;
+  const selected = items.filter(item => /[a-z]/i.test(item.text)).sort((a,b) =>
+    rank(a) - rank(b) || (memory(a)?.lastIndependentAt || "").localeCompare(memory(b)?.lastIndependentAt || "")
+  ).slice(0,3);
+  if (!selected.length) return;
+  const practice = selected.filter(item => !memory(item)?.independentCorrect);
+  learningState.memorySession = {
+    total: selected.length, completed: 0, practice, practiceTotal: practice.length,
+    dictation: selected.slice()
+  };
+  nextMemoryCard();
+}
+
+function nextMemoryCard() {
+  stopAudio();
+  const session = learningState.memorySession;
+  const practicing = session.practice.length > 0;
+  session.item = practicing ? session.practice.shift() : session.dictation.shift();
+  session.phase = session.item ? (practicing ? "preview" : "dictate") : "complete";
+  session.answer = "";
+  session.message = "";
+  if (session.item) {
+    const text = session.item.text.toLowerCase();
+    session.word = text.replace(/[^a-z]/g, "");
+    if (practicing) recordStudy(session.item);
   }
   renderMemorySession();
+  if (session.item) play(session.item, vocabStudy.querySelector("[data-memory-play]"));
 }
+
+function pickMemoryGaps(text) {
+  // Slots count only input letters. Spaces and punctuation stay visible.
+  let offset = 0;
+  const words = text.match(/[a-z]+(?:['’-][a-z]+)*/gi) || [];
+  return words.map(word => {
+    const length = word.replace(/[^a-z]/gi, "").length;
+    const gap = offset + Math.floor(Math.random() * length);
+    offset += length;
+    return gap;
+  });
+}
+
+function startMemoryFill(session, gaps, repair) {
+  session.phase = repair ? "repair" : "fill";
+  session.gaps = gaps;
+  session.answer = "";
+  const needed = [...new Set(gaps.map(index => session.word[index]))];
+  const distractors = shuffle([...alphabet].filter(letter => !needed.includes(letter)));
+  session.keys = shuffle([...needed, ...distractors.slice(0, Math.max(0, 3-needed.length))]);
+}
+
+function checkMemoryDictation(session) {
+  const {item, word, answer} = session;
+  const correct = answer === word;
+  recordMemoryResult(item, correct, false);
+  if (correct) {
+    session.completed++;
+    session.phase = "success";
+    return;
+  }
+  // Align the suffix too: for "fel" retain f, e and l, leaving one e to repair.
+  let end = word.length;
+  let typedEnd = answer.length;
+  while (end && typedEnd && word[end-1] === answer[typedEnd-1]) { end--; typedEnd--; }
+  const gaps = [...word].map((_, i) => i).filter(i => i < end && (i >= typedEnd || word[i] !== answer[i]));
+  startMemoryFill(session, gaps, true);
+  session.message = "把空着的字母补回来：" + gaps.map(i => word[i]).join("  ");
+  session.dictation.push(item);
+}
+
 function renderMemorySession() {
-  const session=learningState.memorySession;
-  if(!session)return;
-  const exit=()=>{ stopAudio(); learningState.memorySession=null; renderStudyCard(); };
-  if(session.phase==="complete") {
-    vocabStudy.innerHTML=`<div class="memory-complete"><h3>这一轮记完啦</h3><p>完成 ${session.completed} 项 · 独立拼对 ${session.independent} 词 · 短语排序 ${session.phrases} 项</p><p>提示后重练 ${session.guided} 次 · 答错后重练 ${session.wrong} 次。下次到期时再来复习。</p><button type="button" data-memory-exit>返回学习</button></div>`;
-    vocabStudy.querySelector('[data-memory-exit]').addEventListener('click',exit);
+  const s = learningState.memorySession;
+  if (!s) return;
+  const exit = () => { stopAudio(); learningState.memorySession = null; renderStudyCard(); };
+  if (s.phase === "complete") {
+    vocabStudy.innerHTML = `<div class="memory-complete"><h3>这一轮拼完啦！</h3><p>独立拼对 ${s.completed} / ${s.total} 项</p><button data-memory-exit>返回学习</button></div>`;
+    vocabStudy.querySelector("[data-memory-exit]").onclick = exit;
     return;
   }
-  const item=session.current.item, phrase=!/^[a-z]+$/i.test(item.text);
-  const progress=`记忆训练 · 已完成 ${session.completed} / ${session.total}${session.current.retryCount?" · 再记一次":""}`;
-  if(session.phase==="preview") {
-    vocabStudy.innerHTML=`<div class="memory-header"><p class="study-progress">${progress}</p><button type="button" data-memory-exit>退出训练</button></div><div class="study-card"><p class="study-word memory-preview-word" aria-label="${escapeHtml(item.text)}">${[...item.text].map((letter)=>`<span class="spelling-letter" aria-hidden="true">${escapeHtml(letter)}</span>`).join("")}</p><p class="study-meaning">${escapeHtml(item.meaning||"")}</p></div><p class="memory-instruction">先听、跟读，再记住这个词的写法。</p><div class="memory-controls"><button type="button" data-memory-play>听读音</button><button type="button" data-memory-spell>听拼写</button><button class="primary-action" type="button" data-memory-cover>盖住，开始回忆</button></div>`;
-    vocabStudy.querySelector('[data-memory-exit]').addEventListener('click',exit);
-    vocabStudy.querySelector('[data-memory-play]').addEventListener('click',(event)=>{ recordStudy(item,true); play(item,event.currentTarget); });
-    vocabStudy.querySelector('[data-memory-spell]').addEventListener('click',(event)=>playSpelling(item,event.currentTarget));
-    vocabStudy.querySelector('[data-memory-cover]').addEventListener('click',()=>{ stopAudio(); session.phase="recall"; renderMemorySession(); });
-    recordStudy(item);
-    return;
+  const phase = s.phase;
+  const labels = {preview:"看词听读", fill:"补一补", build:"拼一拼", dictate:"独立听写", repair:"补回字母", success:"独立拼对啦"};
+  const fill = phase === "fill" || phase === "repair";
+  const filled = fill && s.answer.length === s.gaps.length;
+  const built = phase === "build" && s.answer === s.word;
+  let instruction = "";
+  let keys = "";
+  let actions = "";
+  if (phase === "preview") {
+    actions = '<button data-memory-spell>听拼写</button><button class="primary-action" data-next>试试补字母</button>';
+  } else if (fill || phase === "build") {
+    instruction = fill ? "按顺序补上空格里的字母。" : "按顺序点字母块，拼出整个词。";
+    keys = `<div class="memory-tiles">${s.keys.map((letter, index) =>
+      `<button data-key="${index}" ${filled || built || (!fill && s.used.includes(index)) ? "disabled" : ""}>${letter}</button>`).join("")}</div>`;
+    if (filled || built) actions = `<button class="primary-action" data-next>${phase === "fill" ? "拼一拼" : "继续"}</button>`;
+  } else if (phase === "dictate") {
+    keys = `<div class="letter-keyboard">${[...alphabet].map(letter =>
+      `<button data-letter="${letter}" ${s.answer.length === s.word.length ? "disabled" : ""}>${letter}</button>`).join("")}</div>`;
+    actions = `<button data-delete ${s.answer ? "" : "disabled"}>删除</button><button data-help>想不起来</button><button class="primary-action" data-check ${s.answer ? "" : "disabled"}>核对</button>`;
+  } else {
+    actions = '<button class="primary-action" data-next>继续</button>';
   }
-  if(session.phase==="feedback") {
-    const result=session.result;
-    vocabStudy.innerHTML=`<p class="study-progress">${progress}</p><div class="memory-feedback ${result.correct?"correct":"wrong"}"><h3>${result.correct?phrase?"短语顺序正确！":result.assisted?"拼对了，再独立试一次！":"独立拼对啦！":"再记一遍"}</h3><p class="memory-answer">${escapeHtml(item.text)}</p><p>${escapeHtml(item.meaning||"")}</p>${!result.correct?`<p>刚才输入：${escapeHtml(result.answer||"尚未输入")}</p>`:""}</div><div class="memory-controls"><button type="button" data-memory-exit>退出训练</button><button type="button" data-memory-play>再听一次</button><button class="primary-action" type="button" data-memory-next>继续</button></div>`;
-    vocabStudy.querySelector('[data-memory-exit]').addEventListener('click',exit);
-    vocabStudy.querySelector('[data-memory-play]').addEventListener('click',(event)=>{ recordStudy(item,true); play(item,event.currentTarget); });
-    vocabStudy.querySelector('[data-memory-next]').addEventListener('click',nextMemoryCard);
-    return;
-  }
-  const answer=phrase?session.answer.map((index)=>session.tiles.find((tile)=>tile.index===index)?.text).join(" "):[...item.text].map((_,index)=>index<session.answer.length?session.answer[index].toUpperCase():"_").join(" ");
-  const hint=phrase?"先在心里说出短语，再按顺序点下面的词块。":session.hintCount?`线索：开头 ${session.hintCount} 个字母是 ${escapeHtml(item.text.slice(0,session.hintCount).toUpperCase())}。请自己输入完整单词。`:"想不起来时，可以查看一个字母线索。";
-  const keys=phrase?`<div class="memory-tiles" aria-label="短语词块">${session.tiles.map((tile,index)=>`<button type="button" data-memory-tile="${index}" ${session.answer.includes(tile.index)?"disabled":""}>${escapeHtml(tile.text)}</button>`).join("")}</div>`:`<div class="letter-keyboard" aria-label="英文字母键盘">${"abcdefghijklmnopqrstuvwxyz".split("").map((letter)=>`<button type="button" data-memory-letter="${letter}">${letter}</button>`).join("")}</div>`;
-  vocabStudy.innerHTML=`<div class="memory-header"><p class="study-progress">${progress}</p><button type="button" data-memory-exit>退出训练</button></div><p class="memory-recall-meaning">${escapeHtml(item.meaning||"")}</p><div class="memory-controls"><button type="button" data-memory-play>听读音</button></div><div class="dictation-display memory-display" aria-label="当前回忆">${escapeHtml(answer||"按顺序点词块")}</div><p class="memory-instruction">${hint}</p>${keys}<div class="memory-controls"><button type="button" data-memory-delete>删除</button><button type="button" data-memory-clear>清空</button>${phrase?"":`<button type="button" data-memory-hint ${session.hintCount>=item.text.length-1?"disabled":""}>提示</button>`}<button class="primary-action" type="button" data-memory-check ${(phrase?session.answer.length!==session.tiles.length:session.answer.length!==item.text.length)?"disabled":""}>核对</button></div>`;
-  vocabStudy.querySelector('[data-memory-exit]').addEventListener('click',exit);
-  vocabStudy.querySelector('[data-memory-play]').addEventListener('click',(event)=>{ recordStudy(item,true); play(item,event.currentTarget); });
-  vocabStudy.querySelectorAll('[data-memory-letter]').forEach((button)=>button.addEventListener('click',()=>{ if(session.answer.length<item.text.length) { session.answer+=button.dataset.memoryLetter; renderMemorySession(); } }));
-  vocabStudy.querySelectorAll('[data-memory-tile]').forEach((button)=>button.addEventListener('click',()=>{ session.answer.push(session.tiles[Number(button.dataset.memoryTile)].index); renderMemorySession(); }));
-  vocabStudy.querySelector('[data-memory-delete]').addEventListener('click',()=>{ session.answer=session.answer.slice(0,-1); renderMemorySession(); });
-  vocabStudy.querySelector('[data-memory-clear]').addEventListener('click',()=>{ session.answer=phrase?[]:""; renderMemorySession(); });
-  vocabStudy.querySelector('[data-memory-hint]')?.addEventListener('click',()=>{ session.hintCount++; renderMemorySession(); });
-  vocabStudy.querySelector('[data-memory-check]').addEventListener('click',finishMemoryAnswer);
+  let index = -1;
+  const slots = [...s.item.text.toLowerCase()].map(letter => {
+    if (!alphabet.includes(letter)) return escapeHtml(letter);
+    index++;
+    if (phase === "preview") return `<span class="spelling-letter">${letter}</span>`;
+    if (fill) {
+      const gap = s.gaps.indexOf(index);
+      return gap < 0 ? letter : `<b>${s.answer[gap] || "_"}</b>`;
+    }
+    return phase === "success" ? letter : s.answer[index] || "_";
+  }).join("");
+  const practicing = ["preview","fill","build"].includes(phase);
+  const count = practicing ? s.practiceTotal - s.practice.length : s.completed + (phase === "success" ? 0 : 1);
+  vocabStudy.innerHTML = `
+    <div class="memory-header"><p class="study-progress">${labels[phase]} · ${count} / ${practicing ? s.practiceTotal : s.total}</p><button data-memory-exit>退出训练</button></div>
+    <p class="memory-recall-meaning">${escapeHtml(s.item.meaning || "")}</p>
+    <div class="memory-controls"><button data-memory-play>听读音</button></div>
+    <div class="memory-slots">${slots}</div>
+    <p class="memory-instruction" role="status">${escapeHtml(s.message || instruction)}</p>
+    ${keys}<div class="memory-controls">${actions}</div>`;
+  const on = (selector, handle) => vocabStudy.querySelectorAll(selector).forEach(button => {
+    button.onclick = () => handle(button);
+  });
+  on("[data-memory-exit]", exit);
+  on("[data-memory-play]", button => { recordStudy(s.item,true); play(s.item,button); });
+  on("[data-memory-spell]", button => playSpelling(s.item,button));
+  on("[data-key]", button => {
+    const key = Number(button.dataset.key);
+    const letter = s.keys[key];
+    const expected = s.word[fill ? s.gaps[s.answer.length] : s.answer.length];
+    if (letter === expected) {
+      s.answer += letter;
+      if (!fill) s.used.push(key);
+      s.message = "";
+      if ((phase === "build" && s.answer === s.word) || (phase === "repair" && s.answer.length === s.gaps.length)) {
+        recordMemoryResult(s.item,true,true);
+      }
+    } else s.message = `再看一下，这个位置是 ${expected}。`;
+    renderMemorySession();
+  });
+  on("[data-letter]", button => { s.answer += button.dataset.letter; renderMemorySession(); });
+  on("[data-delete]", () => { s.answer = s.answer.slice(0,-1); renderMemorySession(); });
+  on("[data-check], [data-help]", () => { checkMemoryDictation(s); renderMemorySession(); });
+  on("[data-next]", () => {
+    stopAudio();
+    s.message = "";
+    if (phase === "preview") startMemoryFill(s, pickMemoryGaps(s.item.text), false);
+    else if (phase === "fill") {
+      s.phase = "build";
+      s.answer = "";
+      s.used = [];
+      s.keys = shuffle([...s.word]);
+      if (s.keys.join("") === s.word) s.keys.push(s.keys.shift());
+    } else { nextMemoryCard(); return; }
+    renderMemorySession();
+  });
 }
 function nextRoundPrompt(type, prompts) {
   let round=learningState.rounds[type];
@@ -352,7 +436,7 @@ function roundProgress(round, question) {
   return `错题复习 · 待答对 ${waiting} 题`;
 }
 function recordRoundResult(question, correct) {
-  clearTimeout(state.dictationAutoTimer); state.dictationAutoTimer=null;
+  clearTimeout(state.practiceAutoTimer); state.practiceAutoTimer=null;
   const round=learningState.rounds[question.type];
   question.correct=correct;
   if(correct&&!question.isRetry) { round.firstPassCorrect+=1; if(question.type==="dictation") { const key=question.hintCount?"firstAssistedCorrect":"firstIndependentCorrect"; round[key]=(round[key]||0)+1; } }
@@ -389,7 +473,7 @@ function recordRoundResult(question, correct) {
 }
 function cancelPracticeTimers() {
   clearTimeout(state.practiceNextTimer); state.practiceNextTimer=null;
-  clearTimeout(state.dictationAutoTimer); state.dictationAutoTimer=null;
+  clearTimeout(state.practiceAutoTimer); state.practiceAutoTimer=null;
 }
 function renderRoundComplete(type, title, restart) {
   const round=learningState.rounds[type];
@@ -420,7 +504,7 @@ function renderChoicePractice() {
 }
 function newListeningChoiceQuestion() {
   const items=learningState.items.filter((item)=>item.meaning), prompt=nextRoundPrompt("listen-choice",items.map((item)=>({item})));
-  if(!prompt) return null; learningState.question={type:"listen-choice",...prompt,options:shuffle([prompt.item,...shuffle(items.filter((entry)=>entry.id!==prompt.item.id)).slice(0,3)]),answered:false}; queueDictationAutoplay(); return learningState.question;
+  if(!prompt) return null; learningState.question={type:"listen-choice",...prompt,options:shuffle([prompt.item,...shuffle(items.filter((entry)=>entry.id!==prompt.item.id)).slice(0,3)]),answered:false}; queuePracticeAutoplay(); return learningState.question;
 }
 function renderListeningChoicePractice() {
   const items=learningState.items.filter((item)=>item.meaning); if(items.length<4) { vocabPractice.innerHTML='<div class="vocab-empty">本单元可用于听音选词义的词汇不足 4 个。</div>'; return; }
@@ -430,11 +514,19 @@ function renderListeningChoicePractice() {
   vocabPractice.querySelectorAll("[data-listen-choice]").forEach((button)=>button.addEventListener("click",()=>{ if(question.answered)return; question.answered=true; const correct=button.dataset.listenChoice===item.id; vocabPractice.querySelectorAll("[data-listen-choice]").forEach((choice)=>{ const option=question.options.find((entry)=>entry.id===choice.dataset.listenChoice); if(option.id===item.id)choice.classList.add("correct"); else if(choice===button)choice.classList.add("wrong"); choice.disabled=true; }); recordRoundResult(question,correct); feedback.textContent=correct?"答对啦！":"正确答案："+item.meaning+"（答对后才会完成）"; feedback.className=`feedback ${correct?"correct":"wrong"}`; next.hidden=false; }));
   next.addEventListener("click",()=>{ learningState.question=null; renderListeningChoicePractice(); });
 }
-function newDictationQuestion() { const items=learningState.items.filter((item)=>/^[a-z]+$/i.test(item.text)), prompt=nextRoundPrompt("dictation",items.map((item)=>({item}))); if(!prompt) return null; learningState.question={type:"dictation",...prompt,checked:false,hintCount:prompt.isRetry?Math.min(prompt.retryCount||1,Math.max(0,prompt.item.text.length-1)):0,manualHints:0}; learningState.answer=""; queueDictationAutoplay(); return learningState.question; }
-function queueDictationAutoplay() {
-  if (state.dictationAutoTimer) clearTimeout(state.dictationAutoTimer);
-  const question=learningState.question;
-  state.dictationAutoTimer=setTimeout(()=>{ state.dictationAutoTimer=null; if (!question||learningState.view!=="vocabulary"||learningState.vocabView!==question.type||learningState.question!==question||vocabPractice.hidden||document.hidden||question.answered||question.checked) return; const button=vocabPractice.querySelector(question.type==="dictation"?'[data-dictation="play"]':'[data-listen-play]'); if (button) { recordPracticeAudio(question.item,question.type); play(question.item,button); } },200);
+function newDictationQuestion() { const items=learningState.items.filter((item)=>/^[a-z]+$/i.test(item.text)), prompt=nextRoundPrompt("dictation",items.map((item)=>({item}))); if(!prompt) return null; learningState.question={type:"dictation",...prompt,checked:false,hintCount:prompt.isRetry?Math.min(prompt.retryCount||1,Math.max(0,prompt.item.text.length-1)):0,manualHints:0}; learningState.answer=""; queuePracticeAutoplay(); return learningState.question; }
+function queuePracticeAutoplay() {
+  clearTimeout(state.practiceAutoTimer);
+  const question = learningState.question;
+  if (question?.type !== "dictation" && question?.type !== "listen-choice") return;
+  state.practiceAutoTimer = setTimeout(() => {
+    state.practiceAutoTimer = null;
+    if (learningState.question !== question || learningState.view !== "vocabulary" ||
+        learningState.vocabView !== question.type || vocabPractice.hidden || document.hidden ||
+        question.answered || question.checked) return;
+    const selector = question.type === "dictation" ? '[data-dictation="play"]' : '[data-listen-play]';
+    vocabPractice.querySelector(selector)?.click();
+  }, 200);
 }
 function renderDictationPractice() {
   const items=learningState.items.filter((item)=>/^[a-z]+$/i.test(item.text)); if(!items.length) { vocabPractice.innerHTML='<div class="vocab-empty">本单元没有可用于听写的单个英文单词。当前听写暂不支持短语，可以先练习“中英互认”或“听音选词义”。</div>'; return; }
@@ -442,7 +534,7 @@ function renderDictationPractice() {
   const draw=()=>{ const letters="abcdefghijklmnopqrstuvwxyz".split(""), maxHints=Math.max(0,item.text.length-1); const display=[...item.text].map((_,index)=>index<learningState.answer.length?escapeHtml(learningState.answer[index].toUpperCase()):"_").join(" "); const hint=question.hintCount?`线索：前 ${question.hintCount} 个字母是 ${escapeHtml(item.text.slice(0,question.hintCount).toUpperCase())}，请从头输入完整单词。`:"想不起来？可以查看一个字母线索。"; vocabPractice.innerHTML=`<p class="practice-progress">听写 · 仅使用 26 个英文字母 · ${roundProgress(round,question)}</p>${item.meaning?`<p class="dictation-meaning">中文意思：${escapeHtml(item.meaning)}</p>`:""}<div class="practice-actions dictation-listen-actions"><button class="primary-action" type="button" data-dictation="play">🔊 播放读音</button></div><div class="dictation-display" aria-label="当前拼写">${display}</div><div class="dictation-hint"><span>${hint}</span><button type="button" data-dictation="hint" ${question.checked||question.hintCount>=maxHints?"disabled":""}>${question.hintCount?"再提示一个字母":"给我提示"}</button></div><div class="letter-keyboard" aria-label="英文字母键盘">${letters.map((letter)=>`<button type="button" data-letter="${letter}">${letter}</button>`).join("")}</div><p class="feedback" id="practice-feedback"></p><div class="practice-actions dictation-actions"><button type="button" data-dictation="delete">删除</button><button type="button" data-dictation="clear">清空</button><button class="primary-action" type="button" data-dictation="check">检查</button><button type="button" data-dictation="next" hidden>下一题</button></div>`;
     const feedback=$("#practice-feedback"), next=vocabPractice.querySelector('[data-dictation="next"]');
     vocabPractice.querySelectorAll("[data-letter]").forEach((button)=>button.addEventListener("click",()=>{ if(!question.checked && learningState.answer.length<item.text.length) { learningState.answer+=button.dataset.letter; draw(); } }));
-    vocabPractice.querySelectorAll("[data-dictation]").forEach((button)=>button.addEventListener("click",()=>{ const action=button.dataset.dictation; if(action==="play") { if(state.dictationAutoTimer) clearTimeout(state.dictationAutoTimer); state.dictationAutoTimer=null; recordPracticeAudio(item,"dictation"); play(item,button); } if(action==="hint"&&!question.checked&&question.hintCount<maxHints) { question.hintCount++; question.manualHints++; draw(); } if(action==="delete"&&!question.checked) { learningState.answer=learningState.answer.slice(0,-1); draw(); } if(action==="clear"&&!question.checked) { learningState.answer=""; draw(); } if(action==="check"&&!question.checked) { question.checked=true; const correct=learningState.answer.toLowerCase()===item.text.toLowerCase(); recordRoundResult(question,correct); feedback.textContent=correct?(question.hintCount?"拼对啦！这题用了提示，下次试试独立完成。":"独立拼对啦！"):"正确拼写："+item.text.toUpperCase()+"（答对后才会完成）"; feedback.className=`feedback ${correct?"correct":"wrong"}`; ["delete","clear","check","hint"].forEach((name)=>{ vocabPractice.querySelector(`[data-dictation="${name}"]`).disabled=true; }); next.hidden=false; } if(action==="next") { learningState.question=null; renderDictationPractice(); if(learningState.question?.type==="dictation") queueDictationAutoplay(); } }));
+    vocabPractice.querySelectorAll("[data-dictation]").forEach((button)=>button.addEventListener("click",()=>{ const action=button.dataset.dictation; if(action==="play") { if(state.practiceAutoTimer) clearTimeout(state.practiceAutoTimer); state.practiceAutoTimer=null; recordPracticeAudio(item,"dictation"); play(item,button); } if(action==="hint"&&!question.checked&&question.hintCount<maxHints) { question.hintCount++; question.manualHints++; draw(); } if(action==="delete"&&!question.checked) { learningState.answer=learningState.answer.slice(0,-1); draw(); } if(action==="clear"&&!question.checked) { learningState.answer=""; draw(); } if(action==="check"&&!question.checked) { question.checked=true; const correct=learningState.answer.toLowerCase()===item.text.toLowerCase(); recordRoundResult(question,correct); feedback.textContent=correct?(question.hintCount?"拼对啦！这题用了提示，下次试试独立完成。":"独立拼对啦！"):"正确拼写："+item.text.toUpperCase()+"（答对后才会完成）"; feedback.className=`feedback ${correct?"correct":"wrong"}`; ["delete","clear","check","hint"].forEach((name)=>{ vocabPractice.querySelector(`[data-dictation="${name}"]`).disabled=true; }); next.hidden=false; } if(action==="next") { learningState.question=null; renderDictationPractice(); if(learningState.question?.type==="dictation") queuePracticeAutoplay(); } }));
   }; draw();
 }
 function renderVocabulary(activeUnit) {
@@ -475,6 +567,7 @@ function showLearningView(view, {scroll=true}={}) {
   readerContent.hidden=view!=="reader"; vocabularySection.hidden=view!=="vocabulary"; video.hidden=view!=="video";
   for(const [name,id] of [["reader","reader-mode"],["vocabulary","vocabulary-mode"],["video","video-mode"]]) { const button=$("#"+id), active=view===name; button.classList.toggle("active",active); button.setAttribute("aria-selected",String(active)); }
   if(entering&&learningState.vocabView==="study"&&learningState.items.length&&!learningState.memorySession)recordStudy(learningState.items[learningState.studyIndex]);
+  if (view === "vocabulary" && !vocabPractice.hidden) queuePracticeAutoplay();
   if(scroll&&view==="vocabulary")vocabularySection.scrollIntoView({behavior:"smooth",block:"start"});
   if(scroll&&view==="video")video.scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -609,7 +702,7 @@ vocabPractice.addEventListener('click',(event)=>{ if(event.target.closest('[data
 document.querySelector('.vocabulary-toolbar').addEventListener('click',()=>{ stopAudio(); cancelPracticeTimers(); },true);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) { stopAudio(); cancelPracticeTimers(); } });
 document.querySelectorAll("[data-vocab-view]").forEach((button)=>button.addEventListener("click",()=>{ const recordPanel=$("#learning-record"); recordPanel.hidden=true; $("#learning-record-toggle").setAttribute("aria-expanded","false"); $("#learning-record-toggle").classList.remove("active"); learningState.vocabView=button.dataset.vocabView; try { localStorage.setItem("little-ear:vocabulary-view",learningState.vocabView); } catch (_) {} document.querySelectorAll("[data-vocab-view]").forEach((entry)=>entry.classList.toggle("active",entry===button)); if(learningState.vocabView==="study") { vocabPractice.hidden=true; vocabStudy.hidden=false; renderStudyCard(); } else { vocabStudy.hidden=true; vocabPractice.hidden=false; returnUnansweredQuestion(); learningState.question=null; if(learningState.vocabView==="choice") renderChoicePractice(); else if(learningState.vocabView==="listen-choice") renderListeningChoicePractice(); else renderDictationPractice(); } }));
-$("#learning-record-toggle").addEventListener("click",()=>{ const panel=$("#learning-record"), expanded=panel.hidden; panel.hidden=!expanded; $("#learning-record-toggle").setAttribute("aria-expanded",String(expanded)); $("#learning-record-toggle").classList.toggle("active",expanded); vocabStudy.hidden=expanded||learningState.vocabView!=="study"; vocabPractice.hidden=expanded||learningState.vocabView==="study"; document.querySelectorAll("[data-vocab-view]").forEach((button)=>button.classList.toggle("active",!expanded&&button.dataset.vocabView===learningState.vocabView)); if(expanded) { if(state.dictationAutoTimer)clearTimeout(state.dictationAutoTimer); state.dictationAutoTimer=null; renderLearningRecord(); } });
+$("#learning-record-toggle").addEventListener("click",()=>{ const panel=$("#learning-record"), expanded=panel.hidden; panel.hidden=!expanded; $("#learning-record-toggle").setAttribute("aria-expanded",String(expanded)); $("#learning-record-toggle").classList.toggle("active",expanded); vocabStudy.hidden=expanded||learningState.vocabView!=="study"; vocabPractice.hidden=expanded||learningState.vocabView==="study"; document.querySelectorAll("[data-vocab-view]").forEach((button)=>button.classList.toggle("active",!expanded&&button.dataset.vocabView===learningState.vocabView)); if(expanded) { if(state.practiceAutoTimer)clearTimeout(state.practiceAutoTimer); state.practiceAutoTimer=null; renderLearningRecord(); } });
 const bookModal = $("#book-modal");
 const closeBook = () => { bookModal.hidden = true; $("#book-preview").focus(); };
 $("#book-preview").addEventListener("click", () => { bookModal.hidden = false; $("#close-book").focus(); });

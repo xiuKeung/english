@@ -1,6 +1,6 @@
 const CACHE = "little-ear-v11";
 const OFFLINE_CACHE = "little-ear-offline";
-const APP_SHELL = ["./", "./index.html", "./style.css", "./main.js", "./manifest.webmanifest?v=4", "./resources/brand/listen-speak-read-any-192-v4.png", "./resources/brand/listen-speak-read-any-512-v4.png", "./resources/brand/listen-speak-read-maskable-192-v4.png", "./resources/brand/listen-speak-read-maskable-512-v4.png", "./resources/curricula/shenzhen-hj-2025-grade-2-semester-1/offline-assets.js"];
+const APP_SHELL = ["./", "./index.html", "./style.css", "./main.js", "./resources/shared/audio/words/en-au/commander-keane/recordings.js", "./manifest.webmanifest?v=4", "./resources/brand/listen-speak-read-any-192-v4.png", "./resources/brand/listen-speak-read-any-512-v4.png", "./resources/brand/listen-speak-read-maskable-192-v4.png", "./resources/brand/listen-speak-read-maskable-512-v4.png", "./resources/curricula/shenzhen-hj-2025-grade-2-semester-1/offline-assets.js"];
 self.addEventListener("install", (event) => event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (event) => event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE && key !== OFFLINE_CACHE).map((key) => caches.delete(key)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (event) => {
@@ -23,7 +23,7 @@ self.addEventListener("fetch", (event) => {
   // Always fetch app code, course data and the course's offline manifest first.
   // A changed offline-manifest version then makes the download button offer a
   // refresh; pages and audio remain cache-first until the user accepts it.
-  const isFreshCode=event.request.mode === "navigate" || /\/(?:main\.js|style\.css|index\.html|manifest\.webmanifest)$/.test(url.pathname) || /\/content\/.*\.js$/.test(url.pathname) || /\/resources\/curricula\/[^/]+\/(?:offline-assets\.js|audio\/manifest\.js|videos\/manifest\.js)$/.test(url.pathname);
+  const isFreshCode=url.pathname.endsWith("/commander-keane/recordings.js") || event.request.mode === "navigate" || /\/(?:main\.js|style\.css|index\.html|manifest\.webmanifest)$/.test(url.pathname) || /\/content\/.*\.js$/.test(url.pathname) || /\/resources\/curricula\/[^/]+\/(?:offline-assets\.js|audio\/manifest\.js|videos\/manifest\.js)$/.test(url.pathname);
   if (isFreshCode) {
     const freshRequest=/\/offline-assets\.js$/.test(url.pathname) ? new Request(event.request,{cache:"no-store"}) : event.request;
     event.respondWith(fetch(freshRequest).then((response) => {

@@ -309,7 +309,7 @@
   },
   {
     "id": "other-p53-17",
-    "text": "duck Hg",
+    "text": "duck",
     "meaning": ""
   },
   {
@@ -444,7 +444,7 @@
   },
   {
     "id": "other-p54-03",
-    "text": "ball Fk",
+    "text": "ball",
     "meaning": ""
   },
   {
@@ -484,7 +484,7 @@
   },
   {
     "id": "other-p54-11",
-    "text": "duck ng",
+    "text": "duck",
     "meaning": ""
   },
   {

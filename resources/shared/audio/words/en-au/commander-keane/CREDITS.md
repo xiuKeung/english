@@ -1,0 +1,26 @@
+# Australian English word recordings
+
+Voice and recordings by [Commander Keane](https://commons.wikimedia.org/wiki/User:Commander_Keane). Original and converted clips are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The Ogg files were converted to mono AAC in an M4A container. Credits are also embedded in each M4A.
+
+- [ball](https://commons.wikimedia.org/wiki/File:En-au-ball.ogg)
+- [butterfly](https://commons.wikimedia.org/wiki/File:En-au-butterfly.ogg)
+- [cap](https://commons.wikimedia.org/wiki/File:En-au-cap.ogg)
+- [cat](https://commons.wikimedia.org/wiki/File:En-au-Cat.ogg)
+- [chip](https://commons.wikimedia.org/wiki/File:EN-AU_ck1_chip.ogg)
+- [doll](https://commons.wikimedia.org/wiki/File:EN-AU_ck1_doll.ogg)
+- [duck](https://commons.wikimedia.org/wiki/File:En-au-duck.ogg)
+- [listen](https://commons.wikimedia.org/wiki/File:En-au-listen.ogg)
+- [look here](https://commons.wikimedia.org/wiki/File:En-au-look_here.ogg)
+- [mum](https://commons.wikimedia.org/wiki/File:En-au-mum.ogg)
+- [park](https://commons.wikimedia.org/wiki/File:En-au-park.ogg)
+- [pig](https://commons.wikimedia.org/wiki/File:En-au-pig.ogg)
+- [rabbit](https://commons.wikimedia.org/wiki/File:En-au-rabbit.ogg)
+- [right](https://commons.wikimedia.org/wiki/File:En-au-right.ogg)
+- [robot](https://commons.wikimedia.org/wiki/File:En-au-robot.ogg)
+- [sam](https://commons.wikimedia.org/wiki/File:En-au-sam.ogg)
+- [say cheese](https://commons.wikimedia.org/wiki/File:En-au-say_cheese.ogg)
+- [super](https://commons.wikimedia.org/wiki/File:En-au-super.ogg)
+- [thank you](https://commons.wikimedia.org/wiki/File:En-au-thank_you.ogg)
+- [to the moon](https://commons.wikimedia.org/wiki/File:En-au-to_the_moon.ogg)
+- [unit](https://commons.wikimedia.org/wiki/File:En-au-unit.ogg)
+- [wet](https://commons.wikimedia.org/wiki/File:En-au-wet.ogg)
