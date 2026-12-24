@@ -258,13 +258,11 @@ function renderStudyCard({trackView=true}={}) {
       const step = direction === "next" ? 1 : -1;
       learningState.studyIndex = (index + step + items.length) % items.length;
       renderStudyCard();
-      if (direction === "next") {
-        const nextPlay = vocabStudy.querySelector('[data-study="play"]');
-        state.practiceAutoTimer = setTimeout(() => {
-          state.practiceAutoTimer = null;
-          if (!document.hidden && nextPlay.getClientRects().length) nextPlay.click();
-        }, 200);
-      }
+      const currentPlay = vocabStudy.querySelector('[data-study="play"]');
+      state.practiceAutoTimer = setTimeout(() => {
+        state.practiceAutoTimer = null;
+        if (!document.hidden && currentPlay.getClientRects().length) currentPlay.click();
+      }, 200);
     });
   }
 }
