@@ -245,7 +245,7 @@ function renderStudyCard({trackView=true}={}) {
   if(learningState.memorySession) { renderMemorySession(); return; }
   const items = learningState.items; if (!items.length) return;
   const index = Math.max(0, Math.min(learningState.studyIndex, items.length - 1)); learningState.studyIndex=index; const item=items[index];
-  vocabStudy.innerHTML=`<p class="study-progress">${index+1} / ${items.length}</p><div class="study-card"><p class="study-word" aria-label="${escapeHtml(item.text)}">${[...item.text].map((letter)=>`<span class="spelling-letter" aria-hidden="true">${escapeHtml(letter)}</span>`).join('')}</p><p class="study-meaning">${escapeHtml(item.meaning || "点击朗读，先听一听")}</p></div><div class="study-actions"><button type="button" data-study="previous">上一个</button><button class="primary-action" type="button" data-study="play">听读音</button><button class="spell-action" type="button" data-study="spell" aria-pressed="false">听拼写</button><button type="button" data-study="next">下一个</button></div><div class="memory-entry"><button type="button" data-memory-start>开始记忆训练</button></div>`;
+  vocabStudy.innerHTML=`<p class="study-progress">${index+1} / ${items.length}</p><div class="study-card"><p class="study-word" aria-label="${escapeHtml(item.text)}">${[...item.text].map((letter)=>`<span class="spelling-letter" aria-hidden="true">${escapeHtml(letter)}</span>`).join('')}</p><p class="study-meaning">${escapeHtml(item.meaning || "点击朗读，先听一听")}</p></div><div class="study-actions"><button type="button" data-study="previous">上一个</button><button class="primary-action" type="button" data-study="play">听读音</button><button class="primary-action" type="button" data-study="spell" aria-pressed="false">听拼写</button><button type="button" data-study="next">下一个</button></div><div class="memory-entry"><button type="button" data-memory-start>记忆训练</button></div>`;
   vocabStudy.querySelector('[data-study="spell"]').addEventListener('click',(event)=>playSpelling(item,event.currentTarget));
   vocabStudy.querySelector('[data-memory-start]').addEventListener('click',()=>startMemorySession(items));
   if(trackView&&learningState.view==="vocabulary"&&learningState.vocabView==="study") recordStudy(item);
@@ -266,48 +266,25 @@ function renderStudyCard({trackView=true}={}) {
     });
   }
 }
-function recordMemoryResult(item, correct, assisted) {
-  const word = recordWord(item);
-  const memory = word.memory ||= {attempts:0, independentCorrect:0, guidedCorrect:0, wrong:0};
-  memory.attempts++;
-  if (!correct) memory.wrong++;
-  else if (assisted) memory.guidedCorrect++;
-  else {
-    memory.independentCorrect++;
-    memory.lastIndependentAt = new Date().toISOString();
-  }
-  saveLearningRecord();
-}
 const alphabet = "abcdefghijklmnopqrstuvwxyz";
 
 function startMemorySession(items) {
-  // Prefer words still being learned. Rotate mastered words by their last successful dictation.
-  const memory = (item) => learningState.record.words[item.id]?.memory;
-  const rank = (item) => memory(item)?.independentCorrect ? 1 : 0;
-  const selected = items.filter(item => /[a-z]/i.test(item.text)).sort((a,b) =>
-    rank(a) - rank(b) || (memory(a)?.lastIndependentAt || "").localeCompare(memory(b)?.lastIndependentAt || "")
-  ).slice(0,3);
+  const selected = items.filter(item => /[a-z]/i.test(item.text));
   if (!selected.length) return;
-  const practice = selected.filter(item => !memory(item)?.independentCorrect);
-  learningState.memorySession = {
-    total: selected.length, completed: 0, practice, practiceTotal: practice.length,
-    dictation: selected.slice()
-  };
+  learningState.memorySession = {total:selected.length, completed:0, remaining:selected};
   nextMemoryCard();
 }
 
 function nextMemoryCard() {
   stopAudio();
   const session = learningState.memorySession;
-  const practicing = session.practice.length > 0;
-  session.item = practicing ? session.practice.shift() : session.dictation.shift();
-  session.phase = session.item ? (practicing ? "preview" : "dictate") : "complete";
+  session.item = session.remaining.shift();
+  session.phase = session.item ? "preview" : "complete";
   session.answer = "";
   session.message = "";
   if (session.item) {
-    const text = session.item.text.toLowerCase();
-    session.word = text.replace(/[^a-z]/g, "");
-    if (practicing) recordStudy(session.item);
+    session.word = session.item.text.toLowerCase().replace(/[^a-z]/g, "");
+    recordStudy(session.item);
   }
   renderMemorySession();
   if (session.item) play(session.item, vocabStudy.querySelector("[data-memory-play]"));
@@ -325,8 +302,8 @@ function pickMemoryGaps(text) {
   });
 }
 
-function startMemoryFill(session, gaps, repair) {
-  session.phase = repair ? "repair" : "fill";
+function startMemoryFill(session, gaps) {
+  session.phase = "fill";
   session.gaps = gaps;
   session.answer = "";
   const needed = [...new Set(gaps.map(index => session.word[index]))];
@@ -334,23 +311,87 @@ function startMemoryFill(session, gaps, repair) {
   session.keys = shuffle([...needed, ...distractors.slice(0, Math.max(0, 3-needed.length))]);
 }
 
-function checkMemoryDictation(session) {
-  const {item, word, answer} = session;
-  const correct = answer === word;
-  recordMemoryResult(item, correct, false);
-  if (correct) {
-    session.completed++;
-    session.phase = "success";
-    return;
+// Compare the model glyph and the finger strokes in both directions, allowing
+// a small positional error in the canvas's fixed 88px font coordinate system.
+function traceMatchesLetter(guide, ink, left, right) {
+  const width = right-left, height = guide.height;
+  const target = new Uint8Array(width*height), drawn = new Uint8Array(width*height);
+  let targetCount = 0, drawnCount = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const pixel = 4*(y*guide.width + left+x), index = y*width+x;
+      // The guide is lavender, the baseline is lighter, and the pen is dark purple.
+      if (guide.data[pixel] === 213 && guide.data[pixel+3] > 100) { target[index]=1; targetCount++; }
+      if (ink.data[pixel+3] > 100 && ink.data[pixel] < 165) { drawn[index]=1; drawnCount++; }
+    }
   }
-  // Align the suffix too: for "fel" retain f, e and l, leaving one e to repair.
-  let end = word.length;
-  let typedEnd = answer.length;
-  while (end && typedEnd && word[end-1] === answer[typedEnd-1]) { end--; typedEnd--; }
-  const gaps = [...word].map((_, i) => i).filter(i => i < end && (i >= typedEnd || word[i] !== answer[i]));
-  startMemoryFill(session, gaps, true);
-  session.message = "把空着的字母补回来：" + gaps.map(i => word[i]).join("  ");
-  session.dictation.push(item);
+  if (!targetCount || drawnCount < targetCount*.16 || drawnCount > targetCount*1.9) return false;
+  function overlap(source, reference) {
+    let matched = 0;
+    for (let i=0; i<source.length; i++) {
+      if (!source[i]) continue;
+      const x=i%width, y=Math.floor(i/width);
+      for (let row=Math.max(0,y-5); row<=Math.min(height-1,y+5); row++) {
+        const start=row*width+Math.max(0,x-5), end=row*width+Math.min(width,x+6);
+        if (reference.subarray(start,end).includes(1)) { matched++; break; }
+      }
+    }
+    return matched;
+  }
+  return overlap(target,drawn) >= targetCount*.78 && overlap(drawn,target) >= drawnCount*.76;
+}
+
+function setupTracing(canvas) {
+  const ctx = canvas.getContext("2d");
+  const word = canvas.dataset.trace;
+  const font = "88px Arial, sans-serif";
+  ctx.font = font;
+  canvas.width = Math.ceil(ctx.measureText(word).width) + 16;
+  canvas.style.setProperty("--trace-compact-width", (canvas.width / 2) + "px");
+  ctx.font = font;
+  ctx.fillStyle = "#eee8f4";
+  ctx.fillRect(0, 88, canvas.width, 2);
+  ctx.fillStyle = "#d5c9e6";
+  ctx.fillText(word, 8, 87);
+  const guide = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  canvas.checkTrace = () => {
+    const highlights = [];
+    const ink = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    let offset = 8;
+    for (let i = 0; i < word.length; i++) {
+      const end = 8 + Math.round(ctx.measureText(word.slice(0, i+1)).width);
+      const left = i === 0 ? 0 : offset;
+      const right = i === word.length-1 ? canvas.width : end;
+      offset = end;
+      if (!alphabet.includes(word[i])) continue;
+      if (!traceMatchesLetter(guide, ink, left, right)) {
+        ctx.putImageData(guide, 0, 0, left, 0, right-left, canvas.height);
+        const start = 100*left/canvas.width, end = 100*right/canvas.width;
+        highlights.push(`linear-gradient(to right, transparent ${start}%, #fff2d9 0 ${end}%, transparent 0)`);
+      }
+    }
+    canvas.style.background = highlights.join(", ");
+    return highlights.length;
+  };
+  ctx.strokeStyle = ctx.fillStyle = "#7449a5";
+  ctx.lineWidth = 5;
+  ctx.lineCap = "round";
+  function position(event) {
+    const rect = canvas.getBoundingClientRect();
+    return [(event.clientX-rect.left)*canvas.width/rect.width, (event.clientY-rect.top)*canvas.height/rect.height];
+  }
+  canvas.onpointerdown = event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    canvas.setPointerCapture(event.pointerId);
+    const [x,y] = position(event);
+    ctx.beginPath(); ctx.arc(x,y,2.5,0,2*Math.PI); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x,y);
+  };
+  canvas.onpointermove = event => {
+    if (!canvas.hasPointerCapture(event.pointerId)) return;
+    const [x,y] = position(event);
+    ctx.lineTo(x,y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x,y);
+  };
 }
 
 function renderMemorySession() {
@@ -358,55 +399,49 @@ function renderMemorySession() {
   if (!s) return;
   const exit = () => { stopAudio(); learningState.memorySession = null; renderStudyCard(); };
   if (s.phase === "complete") {
-    vocabStudy.innerHTML = `<div class="memory-complete"><h3>这一轮拼完啦！</h3><p>独立拼对 ${s.completed} / ${s.total} 项</p><button data-memory-exit>返回学习</button></div>`;
+    vocabStudy.innerHTML = `<div class="memory-complete"><h3>本单元拼完啦！</h3><p>完成训练 ${s.completed} / ${s.total} 项</p><button data-memory-exit>返回学习</button></div>`;
     vocabStudy.querySelector("[data-memory-exit]").onclick = exit;
     return;
   }
   const phase = s.phase;
-  const labels = {preview:"看词听读", fill:"补一补", build:"拼一拼", dictate:"独立听写", repair:"补回字母", success:"独立拼对啦"};
-  const fill = phase === "fill" || phase === "repair";
+  const labels = {preview:"听读音", spell:"听拼写", trace:"描一遍", fill:"补字母", build:"拼一拼"};
+  const fill = phase === "fill";
   const filled = fill && s.answer.length === s.gaps.length;
-  const built = phase === "build" && s.answer === s.word;
   let instruction = "";
   let keys = "";
-  let actions = "";
-  if (phase === "preview") {
-    actions = '<button data-memory-spell>听拼写</button><button class="primary-action" data-next>试试补字母</button>';
-  } else if (fill || phase === "build") {
+  let actions = '<button class="primary-action" data-next>下一步</button>';
+  if (phase === "trace") instruction = "沿着浅色字母描一遍。";
+  if (fill || phase === "build") {
     instruction = fill ? "按顺序补上空格里的字母。" : "按顺序点字母块，拼出整个词。";
     keys = `<div class="memory-tiles">${s.keys.map((letter, index) =>
-      `<button data-key="${index}" ${filled || built || (!fill && s.used.includes(index)) ? "disabled" : ""}>${letter}</button>`).join("")}</div>`;
-    if (filled || built) actions = `<button class="primary-action" data-next>${phase === "fill" ? "拼一拼" : "继续"}</button>`;
-  } else if (phase === "dictate") {
-    keys = `<div class="letter-keyboard">${[...alphabet].map(letter =>
-      `<button data-letter="${letter}" ${s.answer.length === s.word.length ? "disabled" : ""}>${letter}</button>`).join("")}</div>`;
-    actions = `<button data-delete ${s.answer ? "" : "disabled"}>删除</button><button data-help>想不起来</button><button class="primary-action" data-check ${s.answer ? "" : "disabled"}>核对</button>`;
-  } else {
-    actions = '<button class="primary-action" data-next>继续</button>';
+      `<button data-key="${index}" ${filled || (!fill && s.used.includes(index)) ? "disabled" : ""}>${letter}</button>`).join("")}</div>`;
+    if (!filled) actions = "";
   }
   let index = -1;
-  const slots = [...s.item.text.toLowerCase()].map(letter => {
+  const text = s.item.text.toLowerCase();
+  const slots = phase === "trace" ? text.trim().split(/\s+/).map(word =>
+    `<canvas height="115" data-trace="${escapeHtml(word)}" aria-label="描写 ${escapeHtml(word)}"></canvas>`
+  ).join("") : [...text].map(letter => {
     if (!alphabet.includes(letter)) return escapeHtml(letter);
     index++;
-    if (phase === "preview") return `<span class="spelling-letter">${letter}</span>`;
+    if (phase === "preview" || phase === "spell") return `<span class="spelling-letter">${letter}</span>`;
     if (fill) {
       const gap = s.gaps.indexOf(index);
       return gap < 0 ? letter : `<b>${s.answer[gap] || "_"}</b>`;
     }
-    return phase === "success" ? letter : s.answer[index] || "_";
+    return s.answer[index] || "_";
   }).join("");
-  const practicing = ["preview","fill","build"].includes(phase);
-  const count = practicing ? s.practiceTotal - s.practice.length : s.completed + (phase === "success" ? 0 : 1);
   vocabStudy.innerHTML = `
-    <div class="memory-header"><p class="study-progress">${labels[phase]} · ${count} / ${practicing ? s.practiceTotal : s.total}</p><button data-memory-exit>退出训练</button></div>
+    <div class="memory-header"><p class="study-progress">${labels[phase]} · ${s.completed+1} / ${s.total}</p><button data-memory-exit>退出训练</button></div>
     <p class="memory-recall-meaning">${escapeHtml(s.item.meaning || "")}</p>
-    <div class="memory-controls"><button data-memory-play>听读音</button></div>
-    <div class="memory-slots">${slots}</div>
+    <div class="memory-controls">${phase === "spell" ? '<button data-memory-spell>听拼写</button>' : '<button data-memory-play>听读音</button>'}</div>
+    <div class="memory-slots${phase === "trace" ? " tracing" : ""}">${slots}</div>
     <p class="memory-instruction" role="status">${escapeHtml(s.message || instruction)}</p>
     ${keys}<div class="memory-controls">${actions}</div>`;
   const on = (selector, handle) => vocabStudy.querySelectorAll(selector).forEach(button => {
     button.onclick = () => handle(button);
   });
+  vocabStudy.querySelectorAll("[data-trace]").forEach(setupTracing);
   on("[data-memory-exit]", exit);
   on("[data-memory-play]", button => { recordStudy(s.item,true); play(s.item,button); });
   on("[data-memory-spell]", button => playSpelling(s.item,button));
@@ -418,27 +453,47 @@ function renderMemorySession() {
       s.answer += letter;
       if (!fill) s.used.push(key);
       s.message = "";
-      if ((phase === "build" && s.answer === s.word) || (phase === "repair" && s.answer.length === s.gaps.length)) {
-        recordMemoryResult(s.item,true,true);
+      if (!fill && s.answer === s.word) {
+        const memory = recordWord(s.item).memory ||= {attempts:0, independentCorrect:0, guidedCorrect:0, wrong:0};
+        memory.attempts++;
+        memory.guidedCorrect++;
+        saveLearningRecord();
+        s.completed++;
+        nextMemoryCard();
+        return;
       }
     } else s.message = `再看一下，这个位置是 ${expected}。`;
     renderMemorySession();
   });
-  on("[data-letter]", button => { s.answer += button.dataset.letter; renderMemorySession(); });
-  on("[data-delete]", () => { s.answer = s.answer.slice(0,-1); renderMemorySession(); });
-  on("[data-check], [data-help]", () => { checkMemoryDictation(s); renderMemorySession(); });
   on("[data-next]", () => {
     stopAudio();
     s.message = "";
-    if (phase === "preview") startMemoryFill(s, pickMemoryGaps(s.item.text), false);
+    if (phase === "preview") s.phase = "spell";
+    else if (phase === "spell") s.phase = "trace";
+    else if (phase === "trace") {
+      let missed = 0, firstMiss = null;
+      for (const canvas of vocabStudy.querySelectorAll("[data-trace]")) {
+        const count = canvas.checkTrace();
+        if (count) firstMiss ??= canvas;
+        missed += count;
+      }
+      if (firstMiss) {
+        vocabStudy.querySelector(".memory-instruction").textContent = `请把标亮的 ${missed} 个字母再描一遍。`;
+        firstMiss.scrollIntoView({block:"nearest"});
+        return;
+      }
+      startMemoryFill(s, pickMemoryGaps(s.item.text));
+    }
     else if (phase === "fill") {
       s.phase = "build";
       s.answer = "";
       s.used = [];
       s.keys = shuffle([...s.word]);
       if (s.keys.join("") === s.word) s.keys.push(s.keys.shift());
-    } else { nextMemoryCard(); return; }
+    }
     renderMemorySession();
+    if (s.phase === "spell") playSpelling(s.item, vocabStudy.querySelector("[data-memory-spell]"));
+    else play(s.item, vocabStudy.querySelector("[data-memory-play]"));
   });
 }
 function nextRoundPrompt(type, prompts) {
